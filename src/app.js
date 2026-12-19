@@ -777,8 +777,7 @@ function cardTile(id,img,name,st,effect,worldTag,mod,unlocked=true){
     <div class="card-art">${icon}</div>
     <div class="card-foot">
       <span class="nm">${name}</span>
-      ${st>0&&eff?`<span class="eff">${eff}</span>`:''}
-      ${worldTag?`<span class="wtag">${worldTag}</span>`:''}
+      ${(st>0&&eff)||worldTag?`<span class="meta">${st>0&&eff?`<span class="eff">${eff}</span>`:''}${worldTag?`<span class="wtag">${worldTag}</span>`:''}</span>`:''}
     </div></div>`;
 }
 document.addEventListener('click',e=>{
