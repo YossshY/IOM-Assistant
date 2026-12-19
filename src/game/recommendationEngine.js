@@ -26,10 +26,11 @@ export function generateRecommendations(stats, profile, col = {}) {
 
   const pick = stats.pickaxe_damage ?? profile.pickaxeDamage ?? null;
   const armorRed = stats.obelisk_armor_reduction ?? profile.armorReduction ?? 0;
-  const nextArmorEff = OBELISK.effectiveArmor(ob + 1, armorRed);
-  const canDamageNext = pick != null && pick > nextArmorEff;
-  const blocked = pick != null && !canDamageNext;
-  const gapRatio = pick != null && nextArmorEff > 0 ? pick / nextArmorEff : 1;
+  /* L'export ne dit pas si on passe l'OB suivant : pickaxe_damage ne compte pas les objets de combat
+     (1,19e32 a battu l'OB 66 à 4,97e33). Repère sûr : le saut d'armure depuis le dernier OB battu. */
+  const nextArmor = OBELISK.armor(ob + 1);
+  const step = ob >= 1 ? nextArmor / OBELISK.armor(ob) : 1;
+  const gapRatio = 1 / step;
   const fishes = (stats.fishing_rod_power ?? 0) > 0;
 
   /* R1 : drone équipé mais pas fuelé */
@@ -47,17 +48,7 @@ export function generateRecommendations(stats, profile, col = {}) {
   }
 
   /* R2 : mur d'armure → leviers wiki (pas « bats l'OB ») */
-  if (blocked) {
-    pushArmorUnlockLevers(recs, col, stats, profile, gapRatio, fishes, armorRed);
-  } else if (canDamageNext) {
-    recs.push({
-      priority: 5, category: 'obelisk',
-      title: `Fenêtre OB${ob + 1} : items dégâts / crit`,
-      reason: `Pioche > armure eff. (${fmt(nextArmorEff)}). Active items avant chaque fenêtre — les PV s'accumulent entre les hits. Vérifie le timing avec ${EXTERNAL_TOOLS.obeliskFight.name}.`,
-      confidence: 'confirmed',
-      source: EXTERNAL_TOOLS.obeliskFight.url,
-    });
-  }
+  pushArmorUnlockLevers(recs, col, stats, profile, gapRatio, fishes, armorRed);
 
   /* R2b : gems / lootbug depuis export (estimateurs maison) */
   pushGemLevers(recs, stats, ob);
@@ -135,7 +126,7 @@ export function generateRecommendations(stats, profile, col = {}) {
   }
 
   /* R7 : OB60+ checklist stars (outil externe) */
-  if (ob >= 60 && ob < 66 && blocked) {
+  if (ob >= 60 && ob < 66) {
     recs.push({
       priority: 7, category: 'stargazing',
       title: 'Checklist stars OB60+ (Late W3)',
@@ -146,11 +137,11 @@ export function generateRecommendations(stats, profile, col = {}) {
   }
 
   /* R8 : contexte mur d'armure — bas de liste, jamais #1 */
-  if (blocked) {
+  {
     recs.push({
       priority: 9, category: 'context',
       title: `Contexte : écart OB${ob + 1}`,
-      reason: `Pioche ${fmt(pick)} vs armure eff. ${fmt(nextArmorEff)} (${(gapRatio * 100).toFixed(1)}%, −${(armorRed * 100).toFixed(0)}% armure). Les bombes ne touchent pas l'Obelisk — les leviers ci-dessus (cards, tributes, notices, prestige) comblent l'écart. Simulateur : ${EXTERNAL_TOOLS.obeliskFight.name}.`,
+      reason: `Armure OB${ob + 1} : ${fmt(nextArmor)}, soit ×${step.toFixed(1)} par rapport à l'OB${ob} déjà battu : il faut à peu près autant de dégâts en plus, items compris. Les bombes ne touchent pas l'Obelisk — les leviers ci-dessus (cards, tributes, notices, prestige) comblent l'écart. Simulateur : ${EXTERNAL_TOOLS.obeliskFight.name}.`,
       confidence: 'confirmed',
       progress: gapRatio,
       source: EXTERNAL_TOOLS.obeliskFight.url,

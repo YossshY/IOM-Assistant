@@ -14,6 +14,7 @@ export function saveImport(parsed) {
   h.unshift({
     importedAt: parsed.importedAt,
     version: parsed.version,
+    time: parsed.time ?? null, // date de l'export (format Excel), lue par le guide
     statCount: parsed.statCount,
     unknownKeys: parsed.unknownKeys,
     stats: parsed.stats,

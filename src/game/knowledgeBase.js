@@ -6,12 +6,13 @@
    ============================================================ */
 
 export const GAME_VERSIONS = {
+  'v2.2.64': { released: '2026-12', notes: 'Version de l’export du 18/12/2026 (obelisk_level, worlds_unlocked, world_4_quest_progress)' },
   'v2.2.30': { released: '2026-09-30', notes: 'Export des menus (skills, workshop, pêche, pets, étoiles, idoles, veines)' },
   'v2.2.6': { released: '2026-07-28', notes: 'Arcanist updates, fixes' },
   'v2.2.5': { released: '2026-07-20', notes: 'Battery drain fixes, Arcanist balancing' },
   'v2.2.3': { released: '2026-07-15', notes: 'Gilded statues fixes, Lootfrog adjustments' },
 };
-export const LATEST_KNOWN_VERSION = 'v2.2.30';
+export const LATEST_KNOWN_VERSION = 'v2.2.64';
 
 /* ---------- Obelisk : armure & santé (wiki "Obelisk") ----------
    OB1 exception : half expected → round(5 * 2.8^(L-1)) via special case.

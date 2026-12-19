@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IOM Progress Assistant</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#1a1420; --panel:#3d1f24; --panel2:#4a2830; --line:#7a4a52;
@@ -275,13 +275,108 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 .store-check{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-top:2px solid #00000055}
 .store-check label{flex:1;cursor:pointer;line-height:1.5}
 .store-check input{width:18px;height:18px;margin-top:2px;accent-color:#5a48b8}
+#menuToggle{display:none}
 @media(max-width:720px){
-  .app{padding:12px 8px 12px}
-  #mainMenu{position:fixed;top:0;right:0;bottom:0;width:min(46vw,220px)}
-  .app{padding-right:min(46vw,228px)}
-  .menu-btn{min-height:72px;padding:6px 2px}
-  .menu-btn .ic{height:40px}
-  .menu-btn .ic img{width:40px;height:40px}
+  /* Téléphone : le menu devient un tiroir, le contenu prend toute la largeur */
+  .app{padding:12px 8px 84px}
+  #mainMenu{position:fixed;top:0;right:0;bottom:0;width:min(88vw,340px);transform:translateX(105%);
+    transition:transform .18s ease-out;box-shadow:-8px 0 0 #00000066}
+  body.menu-open #mainMenu{transform:none}
+  body.menu-open::after{content:'';position:fixed;inset:0;z-index:40;background:#0a0810aa}
+  .menu-btn{min-height:76px;padding:6px 2px}
+  .menu-btn .ic{height:44px}
+  .menu-btn .ic img{width:44px;height:44px}
+  #menuToggle{display:flex;align-items:center;gap:8px;position:fixed;right:12px;bottom:12px;z-index:60;
+    font-size:9px;padding:6px 12px 6px 6px}
+  #menuToggle img{width:32px;height:32px;border-radius:4px}
+  #menuToggle .badge{position:static;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;
+    font-size:8px;color:#fff;background:#c0303c;border:2px solid #000;border-radius:9px}
+  #menuToggle .badge:empty{display:none}
+  body.menu-open #menuToggle{display:none}
+}
+
+/* ---- Guide ---- */
+.g-txt,.g-lead,.g-cost,.g-next li,.g-warn,.g-foot,.g-step-tt,.g-where,.g-src{font-family:'Pixelify Sans',system-ui,sans-serif}
+.g-txt{font-size:14px;line-height:1.45;margin:6px 0;color:var(--ink)}
+.g-txt a,.g-foot a,.g-src a{color:var(--cyan)}
+.g-lead{font-size:13px;line-height:1.4;color:var(--muted);margin:0 0 12px}
+.g-warn{font-size:13px;line-height:1.4;color:var(--amber);margin:10px 0 0}
+.g-h3{font-size:9px;margin:14px 0 8px}.g-h3 a{color:var(--amber);text-decoration:none}
+.g-tiles,.g-obgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.g-tile{padding:10px;border:3px solid var(--line);border-radius:6px;background:#120d16}
+.g-tile small{display:block;font-size:7px;color:var(--muted);margin-bottom:6px;line-height:1.4}
+.g-tile b{display:block;font-size:10px;color:var(--gold);line-height:1.5;overflow-wrap:anywhere}
+.g-tile b small{display:inline;font-size:7px;color:var(--muted)}
+.g-act{display:flex;gap:14px;padding:12px;margin:12px 0;background:#120d16;border:3px solid var(--line);border-radius:6px}
+.g-now .g-act:first-of-type{border-color:var(--gold);box-shadow:0 0 14px #f4c54233}
+.g-act-ic{position:relative;flex:0 0 64px;height:64px;display:flex;align-items:center;justify-content:center;
+  background:#2a1a20;border:3px solid var(--line);border-radius:6px}
+.g-act-ic img{max-width:52px;max-height:52px;image-rendering:pixelated}
+.g-num{position:absolute;top:-10px;left:-10px;width:22px;height:22px;display:grid;place-items:center;font-size:9px;
+  background:var(--gold);color:#2a1a10;border:2px solid #000;border-radius:4px}
+.g-act-bd{flex:1;min-width:0}
+.g-act h3{margin:0 0 6px;font-size:9px;line-height:1.6;color:var(--amber)}
+.g-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0}
+.g-where{font-size:13px;color:var(--cyan)}
+.g-prog{font-size:8px;color:#120d16;background:var(--cyan);border-radius:3px;padding:3px 6px;white-space:nowrap}
+.g-src{font-size:12px;color:var(--muted)}
+.g-cost{font-size:13px;line-height:1.45;color:#ffe9a8;margin:6px 0}
+.g-cost b{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--gold);margin-right:6px}
+.g-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.g-btns a.pixbtn{text-decoration:none;display:inline-block}
+.g-tag{display:inline-block;font-size:7px;padding:2px 5px;margin-right:6px;border-radius:3px;background:var(--panel2);color:var(--muted);border:2px solid var(--line);vertical-align:2px}
+.g-tag.q{background:#6a4a10;color:#ffe9a8;border-color:var(--gold)}
+.g-tag.c{background:#4a2830;color:var(--red);border-color:var(--red)}
+.g-bar{position:relative;height:18px;background:#120d16;border:3px solid var(--line);border-radius:4px;margin:6px 0 10px;overflow:hidden}
+.g-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#82e58d,#4aa05a)}
+.g-bar span{position:relative;display:block;text-align:center;font-size:8px;line-height:12px;text-shadow:1px 1px 0 #000}
+.g-steps{list-style:none;margin:0;padding:0}
+.g-step{border-bottom:2px solid #00000055}
+.g-step summary{display:flex;align-items:center;gap:10px;padding:7px 4px;cursor:pointer;list-style:none}
+.g-step summary::-webkit-details-marker{display:none}
+.g-step summary:hover{background:#2a1a2066}
+.g-step.done .g-step-tt{color:var(--muted);text-decoration:line-through;text-decoration-color:#82e58d99}
+.g-step-ic{width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:0 0 28px}
+.g-step-tt{flex:1;font-size:14px;line-height:1.3;min-width:0}
+.g-box{flex:0 0 26px;width:26px;height:26px;padding:0;font:inherit;font-size:11px;line-height:1;cursor:pointer;
+  background:#120d16;color:var(--green);border:3px solid var(--line);border-radius:4px}
+.g-box.done{background:#1f3a24;border-color:var(--green)}
+.g-box.done.manual{background:#3a3418;color:var(--gold);border-color:var(--gold)}
+.g-box.unknown{color:var(--muted)}
+.g-box:disabled{cursor:default}
+.g-box:not(:disabled):hover{border-color:var(--amber)}
+.g-step-bd{padding:2px 4px 12px 40px}
+.g-past{margin:10px 0;border:3px solid var(--line);border-radius:6px;background:#120d1688}
+.g-past>summary{cursor:pointer;padding:9px 10px;font-size:8px;color:var(--muted)}
+.g-past .g-steps{padding:0 8px 8px}
+.g-next{margin:0;padding-left:18px}.g-next li{font-size:14px;line-height:1.45;margin:6px 0}
+.g-next b{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--violet);margin-right:6px}
+.g-rt{list-style:none;margin:0;padding:0}
+.g-rt li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:2px solid #00000055}
+.g-rt li b{font-size:8px;color:var(--amber)}
+.g-rt-ic{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;flex:0 0 36px;font-size:22px;text-align:center}
+.g-wqgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:560px}
+.g-wqt{display:inline-grid;place-items:center;min-width:26px;height:30px;font-size:8px;border:3px solid var(--line);border-radius:4px;background:#120d16;color:var(--muted)}
+.g-wqt.done{background:#1f3a24;border-color:var(--green);color:var(--green)}
+.g-wqt.ready{background:#6a4a10;border-color:var(--gold);color:#fff;box-shadow:0 0 10px #f4c54266}
+.g-wqt.next{border-color:var(--amber);color:var(--amber)}
+.g-wqt.met{border-color:var(--cyan);color:var(--cyan)}
+.g-legend{font-size:7px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.g-legend .g-wqt{min-width:20px;height:20px;font-size:7px}
+.g-wqlist{margin:6px 0 0;padding-left:0;list-style:none}
+.g-wqlist li{padding:8px 0;border-bottom:2px solid #00000055}
+.g-wqlist li b{font-size:8px;color:var(--amber)}
+.g-foot{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 4px}
+.menu-btn{position:relative}
+.menu-btn .badge{position:absolute;z-index:2;top:4px;right:4px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;
+  font-size:8px;line-height:1;color:#fff;background:#c0303c;border:2px solid #000;border-radius:9px;box-shadow:1px 1px 0 #000}
+.menu-btn .badge:empty{display:none}
+@media(max-width:720px){
+  .g-act{flex-direction:column;gap:10px}
+  .g-act-ic{flex-basis:auto;width:56px;height:56px}
+  .g-wqgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .g-step-bd{padding-left:8px}
+  .g-txt,.g-step-tt,.g-next li{font-size:13px}
 }
 
 /* ---- WIP popup ---- */
@@ -311,6 +406,11 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 
 <!-- ============ PAGES ============ -->
 <div id="pages">
+
+<!-- GUIDE (accueil) -->
+<section id="page-guide" class="page hidden">
+  <div id="guideRoot"></div>
+</section>
 
 <!-- DASHBOARD -->
 <section id="page-dashboard" class="page hidden">
@@ -578,37 +678,45 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 </div><!-- /app -->
 
 <aside id="mainMenu" aria-label="Menu">
+  <div class="menu-section"><h2>Guide</h2>
+    <div class="menu-grid">
+      <div class="menu-btn" data-go="guide"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Contracts_Button.png" alt=""></span><span class="lb">Guide</span></div>
+    </div>
+  </div>
   <div class="menu-section"><h2>Permanent</h2>
     <div class="menu-grid">
-      <div class="menu-btn" data-go="prestige"><span class="ic"><img src="assets/menu/Prestige_Button.png" alt=""></span><span class="lb">Prestige</span></div>
-      <div class="menu-btn" data-go="drones"><span class="ic"><img src="assets/menu/Drones_Button.png" alt=""></span><span class="lb">Drones</span></div>
-      <div class="menu-btn" data-go="store"><span class="ic"><img src="assets/menu/Store_Button.png" alt=""></span><span class="lb">Store</span></div>
-      <div class="menu-btn" data-go="workshop"><span class="ic"><img src="assets/menu/Workshop_Button.png" alt=""></span><span class="lb">Workshop</span></div>
-      <div class="menu-btn" data-go="skills"><span class="ic"><img src="assets/menu/Skill-Tree_Button.png" alt=""></span><span class="lb">Skill-Tree</span></div>
-      <div class="menu-btn" data-go="challenges"><span class="ic"><img src="assets/menu/Challenges_Button_Extreme.png" alt=""></span><span class="lb">Challenges</span></div>
-      <div class="menu-btn" data-go="cards"><span class="ic"><img src="assets/menu/Cards_Button.png" alt=""></span><span class="lb">Cards</span></div>
-      <div class="menu-btn" data-go="pets"><span class="ic"><img src="assets/menu/Pets_Button.png" alt=""></span><span class="lb">Pets</span></div>
-      <div class="menu-btn" data-go="construct"><span class="ic"><img src="assets/menu/Construct_Button_Gilded.png" alt=""></span><span class="lb">Construct</span></div>
-      <div class="menu-btn" data-go="stars"><span class="ic"><img src="assets/menu/Stargazing_Button.png" alt=""></span><span class="lb">Stargazing</span></div>
-      <div class="menu-btn" data-go="archaeology"><span class="ic"><img src="assets/menu/Arch_Button.png" alt=""></span><span class="lb">Archaeology</span></div>
-      <div class="menu-btn" data-go="fishing"><span class="ic"><img src="assets/menu/Fishing_Button.png" alt=""></span><span class="lb">Fishing</span></div>
-      <div class="menu-btn dim" data-go="arcanist" title="OB70 — pas encore débloqué"><span class="ic"><img src="assets/menu/Arcanist_Button.png" alt=""></span><span class="lb">Arcanist</span></div>
+      <div class="menu-btn" data-go="prestige"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Prestige_Button.png" alt=""></span><span class="lb">Prestige</span></div>
+      <div class="menu-btn" data-go="drones"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Drones_Button.png" alt=""></span><span class="lb">Drones</span></div>
+      <div class="menu-btn" data-go="store"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Store_Button.png" alt=""></span><span class="lb">Store</span></div>
+      <div class="menu-btn" data-go="workshop"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Workshop_Button.png" alt=""></span><span class="lb">Workshop</span></div>
+      <div class="menu-btn" data-go="skills"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Skill-Tree_Button.png" alt=""></span><span class="lb">Skill-Tree</span></div>
+      <div class="menu-btn" data-go="challenges"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Challenges_Button_Extreme.png" alt=""></span><span class="lb">Challenges</span></div>
+      <div class="menu-btn" data-go="cards"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Cards_Button.png" alt=""></span><span class="lb">Cards</span></div>
+      <div class="menu-btn" data-go="pets"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Pets_Button.png" alt=""></span><span class="lb">Pets</span></div>
+      <div class="menu-btn" data-go="construct"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Construct_Button_Gilded.png" alt=""></span><span class="lb">Construct</span></div>
+      <div class="menu-btn" data-go="stars"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Stargazing_Button.png" alt=""></span><span class="lb">Stargazing</span></div>
+      <div class="menu-btn" data-go="archaeology"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Arch_Button.png" alt=""></span><span class="lb">Archaeology</span></div>
+      <div class="menu-btn" data-go="fishing"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Fishing_Button.png" alt=""></span><span class="lb">Fishing</span></div>
+      <div class="menu-btn dim" data-go="arcanist" title="OB70 — pas encore débloqué"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Arcanist_Button.png" alt=""></span><span class="lb">Arcanist</span></div>
     </div>
   </div>
   <div class="menu-section"><h2>Miscellaneous</h2>
     <div class="menu-grid">
-      <div class="menu-btn" data-go="dashboard"><span class="ic"><img src="assets/menu/Stats_Button.png" alt=""></span><span class="lb">Stats</span></div>
-      <div class="menu-btn" data-go="export"><span class="ic">📥</span><span class="lb">ExportStats</span></div>
-      <div class="menu-btn" data-go="history"><span class="ic">🕓</span><span class="lb">Historique</span></div>
-      <div class="menu-btn" data-go="knowledge"><span class="ic">📚</span><span class="lb">Knowledge</span></div>
+      <div class="menu-btn" data-go="dashboard"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Stats_Button.png" alt=""></span><span class="lb">Stats</span></div>
+      <div class="menu-btn" data-go="export"><span class="badge" aria-hidden="true"></span><span class="ic">📥</span><span class="lb">ExportStats</span></div>
+      <div class="menu-btn" data-go="history"><span class="badge" aria-hidden="true"></span><span class="ic">🕓</span><span class="lb">Historique</span></div>
+      <div class="menu-btn" data-go="knowledge"><span class="badge" aria-hidden="true"></span><span class="ic">📚</span><span class="lb">Knowledge</span></div>
     </div>
   </div>
 </aside>
+
+<button type="button" id="menuToggle" class="pixbtn gold" aria-controls="mainMenu" aria-expanded="false"><img src="assets/menu/Contracts_Button.png" alt=""><span>MENU</span><span class="badge" aria-hidden="true"></span></button>
 
 <script type="module" src="src/app.js"></script>
 <script>
 (function(){
   const ov=document.getElementById('wipOverlay');
+  try{ if(JSON.parse(localStorage.getItem('iom_assistant_history')||'[]').length) ov&&ov.classList.add('hidden'); }catch(e){}
   const close=()=>ov&&ov.classList.add('hidden');
   document.getElementById('wipClose')?.addEventListener('click',close);
   ov?.addEventListener('click',e=>{ if(e.target===ov) close(); });

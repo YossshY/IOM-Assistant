@@ -78,10 +78,13 @@ export function estimatePickaxeGap(stats = {}, profile = {}) {
   const armorRed = +(stats.obelisk_armor_reduction ?? profile.armorReduction ?? 0);
   if (ob == null || !isFinite(pick) || pick <= 0) return null;
 
-  const nextArmor = OBELISK.effectiveArmor(ob + 1, armorRed);
-  const ratio = nextArmor / pick;
-  const blocked = pick <= nextArmor;
-  const needMulti = blocked ? ratio : 1;
+  /* Repère sûr : le dernier obélisque battu. pickaxe_damage ne compte pas les objets de combat
+     (1,19e32 a battu l'OB 66 à 4,97e33 d'armure), donc on ne compare pas la pioche à l'armure.
+     Il faut environ le saut d'armure en dégâts de plus (la réduction d'armure s'annule dans le rapport). */
+  const nextArmor = OBELISK.armor(ob + 1);
+  const step = ob >= 1 ? nextArmor / OBELISK.armor(ob) : 1;
+  const blocked = true;
+  const needMulti = step;
 
   /* Notice Pickaxe & Bomb Damage = 1.15× / niveau (wiki Fishing Notices) */
   const NOTICE_PER = 1.15;
@@ -94,13 +97,11 @@ export function estimatePickaxeGap(stats = {}, profile = {}) {
     obNext: ob + 1,
     pick,
     nextArmorEff: nextArmor,
-    gapRatio: pick / nextArmor,
+    gapRatio: 1 / needMulti,
     needMulti: +needMulti.toFixed(3),
     noticeLevelsNeeded: noticeLevels,
     blocked,
     confidence: 'confirmed',
-    note: blocked
-      ? `Il te faut ×${needMulti.toFixed(2)} pioche (ou −armure). ≈ ${noticeLevels} niv. Notice Pickaxe & Bomb (1.15×) si tu n'as que ça.`
-      : `Pioche déjà au-dessus de l'armure OB${ob + 1} (hors items).`,
+    note: `OB${ob + 1} : armure ×${needMulti.toFixed(1)} par rapport à l'OB${ob} déjà battu. Il te faut à peu près autant de dégâts en plus, items compris (≈ ${noticeLevels} niv. de Notice Pickaxe & Bomb à 1,15× si tu n'as que ça).`,
   };
 }

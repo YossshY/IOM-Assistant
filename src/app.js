@@ -37,13 +37,13 @@ import { applyExportArrays, listUnmappedSkillNodes } from './game/exportArrays.j
 import { DASHBOARD_GOALS, DEFAULT_PROGRESS_GOAL, progressSnapshot, progressOverview } from './game/progress/dashboard.js';
 import { ACTIONABLE_NOW } from './game/progress/phrases.js';
 import { MANUAL_STOCKS } from './game/progress/stocks.js';
+import { renderGuide } from './guide/view.js';
+import { excelDate } from './guide/guide.js';
 
-/** Durée du run prestige (raw.time) — pas le lifetime du compte. */
-function fmtRunDuration(sec){
-  if(sec==null||!isFinite(sec)) return 'inconnu';
-  const h=sec/3600;
-  if(h<48) return `${h.toFixed(1)} h (prestige actuel)`;
-  return `${(h/24).toFixed(1)} j (prestige actuel)`;
+/** Date de l'export : raw.time est une date Excel (jours depuis le 30/12/1899), pas une durée de run. */
+function fmtExportDate(serial){
+  if(serial==null||!isFinite(serial)) return 'inconnue';
+  return excelDate(serial).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
 }
 function fmtSource(src){
   if(!src) return '—';
@@ -156,8 +156,19 @@ function show(page){
 }
 document.querySelectorAll('.menu-btn').forEach(b=>b.addEventListener('click',()=>{
   if(b.classList.contains('dim')) return;
+  setMenuOpen(false);
   show(b.dataset.go);
 }));
+/* Téléphone : menu en tiroir */
+function setMenuOpen(open){
+  document.body.classList.toggle('menu-open', open);
+  $('#menuToggle')?.setAttribute('aria-expanded', open?'true':'false');
+}
+$('#menuToggle')?.addEventListener('click',()=>setMenuOpen(!document.body.classList.contains('menu-open')));
+document.addEventListener('click',e=>{
+  if(document.body.classList.contains('menu-open') && !e.target.closest('#mainMenu,#menuToggle')) setMenuOpen(false);
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') setMenuOpen(false); });
 
 /* ---------- import ---------- */
 $('#btnImport').addEventListener('click',()=>doImport($('#statsText').value));
@@ -210,11 +221,34 @@ function doImport(text){
   el.innerHTML=`✅ ${parsed.version} — ${parsed.statCount} stats`+(parsed.unknownKeys.length?` · <span class="warn">${parsed.unknownKeys.length} inconnues</span>`:'')+menus+` · OB ${state.profile.obeliskLevel??'?'} · W${state.profile.maxWorld??'?'}`;
   el.className='msg ok';
   renderAll();
-  show('dashboard');
+  show('guide');
+}
+
+/* ---------- guide (accueil) ---------- */
+function currentExport(){
+  if(state.parsed?.stats) return { stats:state.parsed.stats, time:state.parsed.time, version:state.parsed.version };
+  const last=loadHistory()[0];
+  return last?.stats ? { stats:last.stats, time:last.time, version:last.version } : null;
+}
+function setMenuBadges(b){
+  document.querySelectorAll('.menu-btn[data-go]').forEach(btn=>{
+    const el=btn.querySelector('.badge'); if(!el) return;
+    const n=(b||{})[btn.dataset.go]||0;
+    el.textContent=n?String(n):'';
+    btn.title=n?`${n} étape${n>1?'s':''} du guide à faire ici`:(btn.classList.contains('dim')?btn.title:'');
+  });
+  const total=Object.values(b||{}).reduce((a,n)=>a+n,0);
+  const tb=$('#menuToggle .badge'); if(tb) tb.textContent=total?String(total):'';
+}
+function renderGuidePage(){
+  let badges={};
+  try{ badges=renderGuide($('#guideRoot'), currentExport(), { go:show, onChange:setMenuBadges }); }
+  catch(err){ console.error(err); $('#guideRoot').innerHTML='<div class="panel"><h2>Guide</h2><p class="msg err">Le guide n’a pas pu lire cet export : '+esc(err.message||err)+'</p></div>'; }
+  setMenuBadges(badges);
 }
 
 function renderAll(){
-  renderTop();renderDash();renderRoadmap();renderAllStats();renderFishing();renderArchaeology();
+  renderGuidePage();renderTop();renderDash();renderRoadmap();renderAllStats();renderFishing();renderArchaeology();
   renderCards();renderPets();renderArtifacts();renderWorkshop();
   renderSkills();renderDrones();renderChallenges();renderStore();
   renderConstruct();renderStars();renderHistory();
@@ -231,7 +265,14 @@ function applyDronesFromExport(stats){
 }
 
 function renderTop(){
-  if(!state.parsed)return;
+  if(!state.parsed){
+    const last=loadHistory()[0];
+    if(last?.stats){
+      const ob=last.stats.obelisk_level, w=last.stats.worlds_unlocked;
+      $('#topVersion').textContent=[last.version, ob!=null?`OB ${ob}`:'', w!=null?`Monde ${w}`:'', last.time!=null?`export du ${fmtExportDate(last.time)}`:''].filter(Boolean).join(' · ');
+    }
+    return;
+  }
   const known=state.parsed.versionKnown?'':' · ⚠ version inconnue de la base';
   const red=state.profile.armorReduction!=null?` · Armure −${(state.profile.armorReduction*100).toFixed(0)}%`:'';
   $('#topVersion').textContent=`${state.parsed.version}${known} · OB ${state.profile.obeliskLevel??'?'} · Monde ${state.profile.maxWorld??'?'}${red}`;
@@ -249,10 +290,10 @@ function renderDash(){
     ['Étage',p.currentFloor??'—'],
     ['Black Hole',p.blackHoleLevel??'—'],
     ['Quêtes W4',p.w4QuestProgress??'—'],
-    ['Temps du run',fmtRunDuration(p.runSeconds)],
+    ['Date de l\'export',fmtExportDate(state.parsed.time)],
     ['Pickaxe Damage',fmtNum(p.pickaxeDamage)],
-    ['Armure OB+1 (eff.)',nextA!=null?fmtNum(nextA):'—'],
-    ['Passe OB+1',p.canDamageNext===true?'Oui':p.canDamageNext===false?'Non':'?'],
+    ['Armure OB+1',nextA!=null?fmtNum(nextA):'—'],
+    ['Saut vs OB battu',p.obeliskStep!=null?'×'+p.obeliskStep.toFixed(1):'—'],
     ['Multi PP','×'+fmtNum(p.ppMulti??1)],
     ['Cards possédées',C.cardCounts(state.col).owned],
     ['Pets débloqués',Object.values(state.col.pets||{}).filter(v=>v>0).length],
@@ -296,7 +337,7 @@ function renderDashMath(){
     <div class="math-card"><b>Lootbug 2× ${loot.worth?'OUI':'non'}</b><span>+${loot.extraGems} gems vs coût ${loot.cost}</span>
       <small>${loot.note} · 🟡</small></div>`;
   if(gap){
-    h+=`<div class="math-card"><b>${gap.blocked?`×${gap.needMulti} pioche`:'OK armure'}</b><span>OB${gap.obNext}</span>
+    h+=`<div class="math-card"><b>×${(+gap.needMulti).toFixed(1)} dégâts</b><span>OB${gap.obNext} vs OB${gap.obNext-1} battu</span>
       <small>${gap.note}</small></div>`;
   }
   h+=`</div><p class="muted" style="margin-top:8px">Estimateurs maison (wiki + export). Détail bombs/Founder → <a href="${EXTERNAL_TOOLS.obeliskFarm.url}" target="_blank" rel="noopener">ObeliskFarm</a>.</p>`;
@@ -1643,4 +1684,5 @@ $('#histSelect')?.addEventListener('change',e=>{
   }
 })();
 renderCards();renderPets();renderArtifacts();renderWorkshop();renderSkills();renderDrones();renderChallenges();renderStore();renderConstruct();renderStars();renderFishing();renderArchaeology();renderHistory();renderDashTools();renderDashCaps();renderStocks();renderProgress();renderRoadmap();
-show('export');
+renderGuidePage();renderTop();
+show('guide');

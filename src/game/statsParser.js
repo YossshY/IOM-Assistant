@@ -39,7 +39,10 @@ export function parseExportStats(rawText) {
     versionKnown,
     isNewerThanKB: versionKnown ? false : compareVersions(version, LATEST_KNOWN_VERSION) > 0,
     importedAt: new Date().toISOString(),
-    playtimeSeconds: raw.time ?? null, // secondes du run courant (reset au prestige) — PAS le lifetime
+    // raw.time est la date de l'export au format Excel (jours depuis le 30/12/1899), pas une durée :
+    // l'export d'octobre 2026 donne 46301 (= 06/10/2026), celui de décembre 46374 (= 18/12/2026).
+    time: typeof raw.time === 'number' && isFinite(raw.time) ? raw.time : null,
+    playtimeSeconds: null,
     rawVersionFields: Object.keys(raw).filter(k => k !== 'stats'),
     stats,
     unknownKeys,
@@ -109,10 +112,14 @@ export function inferWorldProgress(stats, statueStates) {
 export function deriveProfile(parsed) {
   const s = parsed.stats;
   const cap = s.xp_level_cap ?? null;
-  const ob = cap != null ? PRESTIGE.obeliskFromCap(cap) : null;
+  // obelisk_level (export récent) = obélisques battus ; sinon on le déduit du cap d'XP.
+  const ob = s.obelisk_level != null && Number.isFinite(+s.obelisk_level) ? Math.round(+s.obelisk_level)
+    : cap != null ? PRESTIGE.obeliskFromCap(cap) : null;
   const armorRed = s.obelisk_armor_reduction ?? 0;
   const pick = s.pickaxe_damage ?? null;
-  const nextArmor = ob != null ? OBELISK.effectiveArmor(ob + 1, armorRed) : null;
+  // Armure de base (sans la réduction : le wiki ne dit pas comment ses sources se cumulent).
+  const nextArmor = ob != null ? OBELISK.armor(ob + 1) : null;
+  const obeliskStep = ob != null && ob >= 1 ? OBELISK.armor(ob + 1) / OBELISK.armor(ob) : null;
   const statueStates = parseStatuesFromStats(s);
   const worlds = inferWorldProgress(s, statueStates);
 
@@ -125,11 +132,11 @@ export function deriveProfile(parsed) {
     ppMulti: s.prestige_point_multi ?? null,
     armorReduction: armorRed,
     nextObeliskArmor: nextArmor,
-    canDamageNext: pick != null && nextArmor != null ? pick > nextArmor : null,
-    /** Durée du prestige / run actuel (raw.time en secondes). Pas le temps de compte. */
-    runSeconds: parsed.playtimeSeconds ?? null,
-    runHours: parsed.playtimeSeconds != null ? +(parsed.playtimeSeconds / 3600).toFixed(1) : null,
-    playtimeHours: parsed.playtimeSeconds != null ? +(parsed.playtimeSeconds / 3600).toFixed(1) : null, // alias legacy
+    /** Armure de l'OB suivant ÷ armure du dernier OB battu (×2,8 jusqu'à 60, ×9,5 après). */
+    obeliskStep,
+    /** Inconnu : pickaxe_damage ne compte pas les objets de combat (1,19e32 a battu l'OB 66 à 4,97e33). */
+    canDamageNext: null,
+    exportTime: parsed.time ?? null,
     statueStates,
     monuments: worlds.monuments,
     maxWorld: worlds.maxWorld,

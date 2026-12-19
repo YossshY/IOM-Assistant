@@ -34,7 +34,9 @@ assert(profile.maxWorld === 3, `maxWorld expected 3 got ${profile.maxWorld}`);
 assert(profile.statueStates[1] === 3, 'W1 statue 1 platinized');
 assert(profile.statueStates[10] === 3, 'W3 statue 10 platinized');
 assert(profile.statueStates[19] === 0, 'W4 statue 19 empty');
-assert(profile.canDamageNext === false, 'base pickaxe should be under OB65 armor (items close gaps in-fight)');
+// pickaxe_damage ne compte pas les objets de combat : l'export ne dit pas si l'OB suivant passe.
+assert(profile.canDamageNext === null, 'canDamageNext inconnu depuis l\'export');
+assert(Math.abs(profile.obeliskStep - 9.5) < 1e-6, `saut OB64→65 attendu ×9,5, obtenu ${profile.obeliskStep}`);
 assert(parsed.unknownKeys.length === 0, `unknown keys: ${parsed.unknownKeys.join(',')}`);
 
 const recs = generateRecommendations(parsed.stats, profile, {
@@ -188,7 +190,9 @@ assert(getStarUpgrade(col30, 'ss_spawn') === 25, 'ss spawn over base cap');
 assert(getDroneSuitLv(col30, 'elixir') === 15, 'elixir suit');
 assert(getDroneSuitLv(col30, 'prism') === 0, 'prism suit');
 assert(getArchLv(col30, 'idols', 'minos') === 500, 'minos 500');
-assert(hasResearchUnlock(col30, 'wonderland') === true, 'wonderland researched');
+// vein_researched_array = 16 = nombre de filons recherchés (Stone à Neon) : Wonderland (index 16) pas encore.
+assert(hasResearchUnlock(col30, 'neon') === true, 'neon researched');
+assert(hasResearchUnlock(col30, 'wonderland') === false, 'wonderland not researched (compteur = nombre)');
 assert(hasResearchUnlock(col30, 'pirate') === false, 'pirate not researched');
 assert(getChallengeShop(col30, 'r_bomb_cap') === 1, 'challenge bomb cap');
 assert(getChallengeShop(col30, 'r_bar_craft') === 2, 'challenge bar craft');

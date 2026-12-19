@@ -188,13 +188,16 @@ export function applyExportArrays(col, stats = {}) {
     }
   }
 
+  /* Compteurs de filons = NOMBRE de filons recherchés (16 = Stone à Neon, Mondes 1 à 3).
+     Preuve : le même joueur est resté à 16 et à la quête W4 n°1 du 06/10 au 18/12/2026,
+     alors que la quête 2 (rechercher Wonderland, index 16) est rapide. Le filon i est fait si i < valeur. */
   if (stats.vein_researched_array != null && !Array.isArray(stats.vein_researched_array)) {
-    const hi = Math.round(+stats.vein_researched_array);
-    RESEARCH_VEINS.forEach((v, i) => setResearchUnlock(col, v.id, hi >= i));
+    const n = Math.round(+stats.vein_researched_array);
+    RESEARCH_VEINS.forEach((v, i) => setResearchUnlock(col, v.id, i < n));
   }
   if (stats.vein_2x_spawn_array != null && !Array.isArray(stats.vein_2x_spawn_array)) {
-    const hi = Math.round(+stats.vein_2x_spawn_array);
-    RESEARCH_VEINS.forEach((v, i) => setResearchSpawn(col, v.id, hi >= i));
+    const n = Math.round(+stats.vein_2x_spawn_array);
+    RESEARCH_VEINS.forEach((v, i) => setResearchSpawn(col, v.id, i < n));
   }
 
   const chal = asList(stats.challenge_upgrades_array) || asList(stats.challenge_rewards_array);
