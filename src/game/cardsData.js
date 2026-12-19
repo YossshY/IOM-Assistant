@@ -230,22 +230,22 @@ export const DRONE_CARDS = [
 ];
 
 export const PET_CARDS = [
-  C('pets','crab','Crab',null,'assets/pets/Crab_Default.png',['Bomb Capacity +5%','+10%','+15%','Bomb Recharge Speed +3.25%']),
-  C('pets','dwarf','Dwarf',null,'assets/pets/Dwarf_Default.png',['Pickaxe Super/Ultra Crit +3%','+6%','+10%','Pickaxe Damage +25%']),
-  C('pets','duck','Duck',null,'assets/pets/Duck_Default.png',['Lootbug Spawn Rate +5%','+10%','+15%','Vein Income Multi +9%']),
-  C('pets','rabbit','Rabbit',null,'assets/pets/Rabbit_Default.png',['Contract Cost x0.94','x0.88','x0.80','Item Duration +2.5%']),
-  C('pets','penguin','Penguin',null,'assets/pets/Penguin_Default.png',['Golden Floor Multi +1x','+2x','+4x','Golden Ore Multi +6%']),
-  C('pets','axolotl','Axolotl',null,'assets/pets/Axolotl_Default.png',['Bar Craft Cost -3%','-6%','-10%','Bar Output Multi +4%']),
-  C('pets','whale','Whale',null,'assets/pets/Whale_Default.png',['Triple Lootbug +5%','+10%','+15%','Super Stonks Multi +10%']),
-  C('pets','totem','Totem',null,'assets/pets/Totem_Default.png',['Vein Spawn Rate +10%','+20%','+30%','Rainbow Vein Multi +6.5%']),
-  C('pets','happybot','Happy-Bot',null,'assets/pets/Happybot_Default.png',['All Artifact Caps +1','+2','+3','Stonks Chance +0.02%']),
-  C('pets','leprechaun','Leprechaun',null,'assets/pets/Leprechaun_Default.png',['Rainbow Floor Multi +10%','+20%','+30%','Galactic Floor Chance +0.85%']),
-  C('pets','starfish','Starfish',null,'assets/pets/Starfish_Default.png',['Super Star Spawn +5%','+10%','+15%','Star Radiant Chance +0.25%']),
-  C('pets','dino','Dino',null,'assets/pets/Dino_Default.png',['Experience Gain 1.5x','2x','4x','Gleaming Vein Chance +0.85%']),
-  C('pets','mr_nibbles','Mr Nibbles',null,'assets/pets/Mr_Nibbles_Default.png',['Tiny Notice Chance +1%','+2%','+4%','5x Fishing Tick +0.9%']),
-  C('pets','nagini','Nagini',null,'assets/pets/Nagini_Default.png',['Galactic Floor Chance +1%','+2%','+4%','All Floor Multis +3%']),
-  C('pets','butterfly','Butterfly',null,'assets/pets/Butterfly_Default.png',['Rainbow Portal Multi +12%','+24%','+50%','Lootfrog Loot Multi +4%']),
-  C('pets','rhino','Rhino',null,'assets/pets/Rhino_Default.png',['Essence Super Shiny +1%','+2%','+4%','Essence Ultra Shiny +0.32%']),
+  C('pets','crab','Crab',null,'assets/cards/Crab_Icon.png',['Bomb Capacity +5%','+10%','+15%','Bomb Recharge Speed +3.25%']),
+  C('pets','dwarf','Dwarf',null,'assets/cards/Dwarf_Icon.png',['Pickaxe Super/Ultra Crit +3%','+6%','+10%','Pickaxe Damage +25%']),
+  C('pets','duck','Duck',null,'assets/cards/Duck_Icon.png',['Lootbug Spawn Rate +5%','+10%','+15%','Vein Income Multi +9%']),
+  C('pets','rabbit','Rabbit',null,'assets/cards/Rabbit_Icon.png',['Contract Cost x0.94','x0.88','x0.80','Item Duration +2.5%']),
+  C('pets','penguin','Penguin',null,'assets/cards/Penguin_Icon.png',['Golden Floor Multi +1x','+2x','+4x','Golden Ore Multi +6%']),
+  C('pets','axolotl','Axolotl',null,'assets/cards/Axolotl_Icon.png',['Bar Craft Cost -3%','-6%','-10%','Bar Output Multi +4%']),
+  C('pets','whale','Whale',null,'assets/cards/Whale_Icon.png',['Triple Lootbug +5%','+10%','+15%','Super Stonks Multi +10%']),
+  C('pets','totem','Totem',null,'assets/cards/Totem_Icon.png',['Vein Spawn Rate +10%','+20%','+30%','Rainbow Vein Multi +6.5%']),
+  C('pets','happybot','Happy-Bot',null,'assets/cards/Happybot_Icon.png',['All Artifact Caps +1','+2','+3','Stonks Chance +0.02%']),
+  C('pets','leprechaun','Leprechaun',null,'assets/cards/Leprechaun_Icon.png',['Rainbow Floor Multi +10%','+20%','+30%','Galactic Floor Chance +0.85%']),
+  C('pets','starfish','Starfish',null,'assets/cards/Starfish_Icon.png',['Super Star Spawn +5%','+10%','+15%','Star Radiant Chance +0.25%']),
+  C('pets','dino','Dino',null,'assets/cards/Dino_Icon.png',['Experience Gain 1.5x','2x','4x','Gleaming Vein Chance +0.85%']),
+  C('pets','mr_nibbles','Mr Nibbles',null,'assets/cards/Mr_Nibbles_Icon.png',['Tiny Notice Chance +1%','+2%','+4%','5x Fishing Tick +0.9%']),
+  C('pets','nagini','Nagini',null,'assets/cards/Nagini_Icon.png',['Galactic Floor Chance +1%','+2%','+4%','All Floor Multis +3%']),
+  C('pets','butterfly','Butterfly',null,'assets/cards/Butterfly_Icon.png',['Rainbow Portal Multi +12%','+24%','+50%','Lootfrog Loot Multi +4%']),
+  C('pets','rhino','Rhino',null,'assets/cards/Rhino_Icon.png',['Essence Super Shiny +1%','+2%','+4%','Essence Ultra Shiny +0.32%']),
 ];
 
 /* Archaeology cards — 7 raretés × 4 tiers (wiki Cards/Card Effects/Archaeology) ; effet infernal propre à chaque carte. */
