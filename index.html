@@ -83,27 +83,24 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 @media(max-width:1100px){.cardgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:800px){.cardgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:520px){.cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.card{aspect-ratio:2/3;cursor:pointer;user-select:none;text-align:center;
-  padding:10% 6% 6%;border-radius:2px;border:none;
+/* Carte comme dans le jeu : le dos entier (22×32), l'icône centrée dans sa fenêtre
+   (16×16 pixels du jeu, en haut de la carte) ; le nom et l'effet sont écrits sous la carte. */
+.ctile{cursor:pointer;user-select:none;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ctile:hover .card{transform:translateY(-3px)}
+.card{width:100%;aspect-ratio:22/32;position:relative;border-radius:2px;
   background-size:100% 100%;background-position:center;background-repeat:no-repeat;
-  image-rendering:pixelated;image-rendering:crisp-edges;
-  transition:transform .08s;position:relative;
-  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
-.card:hover{transform:translateY(-3px)}
-/* Icône en grand comme dans le jeu : 65 % de la largeur, sur le haut de la carte ; le texte est sur un bandeau sombre en bas. */
-.card-art{position:absolute;left:0;right:0;top:7%;height:52%;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.card .em,.card img.em{display:block;margin:0;font-size:34px;line-height:1}
+  image-rendering:pixelated;image-rendering:crisp-edges;transition:transform .08s}
+.card-art{position:absolute;left:0;right:0;top:12.5%;height:50%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.card .em,.card img.em{display:block;margin:0;font-size:30px;line-height:1}
 .card img.em{width:65%;height:100%;object-fit:contain;
   image-rendering:pixelated;image-rendering:crisp-edges;filter:none}
-.card-foot{flex:0 0 auto;margin-top:auto;padding:2px 3px 3px;position:relative;z-index:2;background:#0b070dd9;border-radius:3px;box-shadow:0 0 0 1px #00000080;display:flex;flex-direction:column;align-items:center;gap:1px}
-.card .nm{font-family:'VT323',ui-monospace,monospace;font-size:14px;line-height:.95;color:#fff;text-shadow:1px 1px 0 #000;overflow-wrap:anywhere;word-break:normal;max-width:100%}
-.card .eff{font-family:'VT323',ui-monospace,monospace;font-size:13px;line-height:1;color:#ffe9a8;text-shadow:1px 1px 0 #000;opacity:.95;max-width:100%}
-.card .meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px 5px;max-width:100%}
-.card .st{display:none}
-.card.locked{filter:none;opacity:1}
-.card.locked::after{content:'';position:absolute;inset:0;border-radius:inherit;background:#120d16aa;pointer-events:none}
-.card.locked .nm,.card.locked .eff{color:#c9bfc6;position:relative;z-index:1}
-.card.locked .card-art{z-index:1;opacity:.55}
+.card-foot{width:100%;display:flex;flex-direction:column;align-items:center;gap:1px}
+.ctile .nm{font-family:'VT323',ui-monospace,monospace;font-size:14px;line-height:.95;color:#fff;text-shadow:1px 1px 0 #000;overflow-wrap:anywhere;word-break:normal;max-width:100%}
+.ctile .eff{font-family:'VT323',ui-monospace,monospace;font-size:13px;line-height:1;color:#ffe9a8;text-shadow:1px 1px 0 #000;max-width:100%}
+.ctile .meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px 5px;max-width:100%}
+.ctile.locked .card::after{content:'';position:absolute;inset:0;border-radius:inherit;background:#120d16aa;pointer-events:none}
+.ctile.locked .card-art{z-index:1;opacity:.55}
+.ctile.locked .nm,.ctile.locked .eff{color:#b3a8b0}
 /* états = couleurs de dos de carte (fallback si pas d'image) */
 .st0{background:#241a20;color:#8a7a80;border:2px solid #4a3a40}
 .st1{background:#3a5a8a;color:#dce8ff;border:2px solid #7aa0e0}

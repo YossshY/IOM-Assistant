@@ -771,10 +771,9 @@ function cardTile(id,img,name,st,effect,worldTag,mod,unlocked=true){
   const icon=(img&&String(img).startsWith('assets/'))
     ? `<img class="em" src="${img}" alt="" loading="lazy" onerror="this.style.display='none'">`
     : `<span class="em">${img||'🃏'}</span>`;
-  return `<div class="card ${unlocked?'':'locked'}" data-card="${id}"
-    style="background-image:url('${bg}')"
+  return `<div class="ctile ${unlocked?'':'locked'}" data-card="${id}"
     title="${name}${mod?' — '+mod:''}${worldTag?' ['+worldTag+']':''}\n${CARD_STATES[st].name}${eff&&st>0?' : '+eff:''}\nClic gauche : +1 · Clic droit : −1">
-    <div class="card-art">${icon}</div>
+    <div class="card" style="background-image:url('${bg}')"><div class="card-art">${icon}</div></div>
     <div class="card-foot">
       <span class="nm">${name}</span>
       ${(st>0&&eff)||worldTag?`<span class="meta">${st>0&&eff?`<span class="eff">${eff}</span>`:''}${worldTag?`<span class="wtag">${worldTag}</span>`:''}</span>`:''}
