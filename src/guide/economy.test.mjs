@@ -4,7 +4,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gemPlan, gemRate, bombCapacity, parseGameNum, needs, nextResources, RESOURCES, COSTS } from './economy.js';
+import { gemPlan, gemRate, bombCapacity, parseGameNum, needs, nextResources, describeNeed, RESOURCES, COSTS } from './economy.js';
+import { SITE_STORAGE_KEYS } from '../game/siteBackup.js';
 import { addGemReading, setResource, guideInputs } from './inputs.js';
 import { statsOf, guideFor } from './guide.js';
 
@@ -30,6 +31,7 @@ test('parcours du Monde 4 : 3 recherches et 17 achats en gemmes, 21,08 M, rien d
     [['research-wonderland', 0, 'todo'], ['w2x-wonderland', 100000, 'todo'], ['statue-1', 500000, 'todo'], ['trib-gibbous-1', 650000, 'todo']]);
   const ids = P.items.map(i => i.id);
   assert.ok(ids.indexOf('research-pirate') < ids.indexOf('w2x-pirate'));
+  assert.ok(ids.indexOf('research-pirate') < ids.indexOf('trib-storm-2')); // ordre du guide (W4_ORDER)
   assert.ok(ids.indexOf('research-arabian') < ids.indexOf('trib-basker-1'));
   assert.ok(P.items.every(i => i.icon && i.where && i.other));
 });
@@ -62,12 +64,15 @@ test('statues absentes de l’export : à vérifier, mais comptées dans le cumu
   assert.strictEqual(st.cum, 600000);
 });
 
-test('ressources saisies : la recherche Wonderland bloquée surtout par les Hattium Bars', () => {
+test('ressources saisies : tout ce qui manque pour la recherche Wonderland', () => {
   const P = gemPlan(dec, { stock: SHOTS.Gems, stocks: SHOTS });
   const w = byId(P, 'research-wonderland');
   assert.strictEqual(w.need.blocker.r, 'Hattium Bars');
   assert.strictEqual(Math.round(w.need.blocker.factor), 23611);
   assert.strictEqual(w.need.ready, false);
+  // Le texte liste tout ce qui manque, dans l'ordre du coût, sans désigner « le plus loin ».
+  assert.strictEqual(describeNeed(w.need).replace(/[\u202f\u00a0]/g, ' '), 'Il manque : Neon Veins 332 t sur 1,25 q (×3,8) · Chronite Bars 334 sx sur 4,75 oc (×14 222) · Hattium Bars 180 sx sur 4,25 oc (×23 611).');
+  assert.match(describeNeed(needs(COSTS['statue-1'], Object.assign({}, SHOTS, { 'Pishalvite Bars': 0 }))), /Pishalvite Bars \(aucune pour l’instant, il en faut 55 oc\).*Encore à saisir : Wonderland Veins/);
   const storm = needs(COSTS['w4-storm'], SHOTS);
   assert.strictEqual(storm.partial, true); // Lunar Sunfish non saisi
   assert.ok(storm.lines.find(l => l.r === 'Warfront Veins').ok);
@@ -101,6 +106,8 @@ test('capacité de bombes : base 109 586, dont 97 % de Battery Bomb, charges Che
   assert.strictEqual(B.battery, 106707);
   assert.ok(B.batteryShare > 0.97 && B.batteryShare < 0.98);
   assert.strictEqual(B.cherry.target, 'gem');
+  assert.deepStrictEqual(B.cherry.d20conds.map(c => c.ok), [true, false, true, true, undefined]); // Mincer, Nature, D20 38/38, 3x 28/28, Free Bomb
+  assert.match(B.cherry.reason, /Reste à faire : Statue of Nature du Monde 4\./);
   assert.strictEqual(B.goldenGemBomb, true);
   const by = id => B.sources.find(s => s.id === id);
   assert.strictEqual(by('crab').status, 'done');
@@ -114,6 +121,10 @@ test('cible des charges Cherry : Battery sous 100 000, D20 avec Mincer et Statue
   const d20 = bombCapacity({ bomb_capacity: 600000, bomb_cap_multiplier: 4, skill_tree_nodes_array: nodes, statue_3_set3: 1 });
   assert.strictEqual(d20.cherry.target, 'd20');
   assert.strictEqual(bombCapacity(early), null);
+});
+
+test('la sauvegarde du site emporte les saisies du guide', () => {
+  assert.ok(SITE_STORAGE_KEYS.includes('iom-guide-inputs') && SITE_STORAGE_KEYS.includes('iom-guide-manual'));
 });
 
 test('saisie des nombres à la façon du jeu', () => {

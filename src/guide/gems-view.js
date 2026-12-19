@@ -45,7 +45,7 @@ function hero(P, rate, last, B) {
   const tiles = [
     ['Vos gemmes', last ? `${fr(last.gems)} <small>le ${esc(when(last.t))}</small>` : 'à saisir plus bas'],
     ['Gain par jour', rate.perDay ? `${rate.source === 'freebies' ? 'au moins ' : ''}${fr(rate.perDay)} <small>${esc(RATE_SRC[rate.source])}</small>` : 'inconnu'],
-    next ? ['Prochain achat en gemmes', `${esc(next.title)} <small>${next.payable ? 'payable' : next.missing !== null ? `manque ${fr(next.missing)}` : `${fr(next.gems)} gemmes`}</small>`] : null,
+    next ? ['Prochain achat en gemmes', `${esc(next.title)} <small>${next.payable ? 'payable en gemmes' : next.missing !== null ? `manque ${fr(next.missing)}` : `${fr(next.gems)} gemmes`}</small>`] : null,
     B ? ['Capacité de bombes', `${fr(B.cap)} <small>charges Cherry : ${esc(CHERRY_NAME[B.cherry.target])}</small>`] : null,
   ].filter(Boolean);
   return `<div class="panel g-hero"><h2>Gemmes et bombes</h2>

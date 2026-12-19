@@ -6,6 +6,8 @@ export const SITE_STORAGE_KEYS = [
   'iom_collections',
   'iom_assistant_history',
   'iom_assistant_profile',
+  'iom-guide-manual',   // cases cochées à la main dans le Guide
+  'iom-guide-inputs',   // gemmes, ressources et plafond Prism saisis (page Gemmes et bombes)
 ];
 
 export function exportSiteData() {

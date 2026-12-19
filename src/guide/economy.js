@@ -95,8 +95,8 @@ export const GEM_PATH = [
   statue(1),
   { id: 'trib-gibbous-1', cost: 'w4-cheese', title: 'Tribut 1 de Melting Gibbous', note: 'Très bon tribut (guide)', icon: dock('Solaris'), where: 'Fishing → quai Solaris → Tribute', kind: 'trib', dock: 9, lvl: 2 },
   statue(2),
-  { id: 'trib-storm-2', cost: 'w4-storm', title: 'Tribut 2 de Storm Serpent', note: 'Cetus +10 de plafond', icon: dock('Sky'), where: 'Fishing → quai Sky → Tribute', kind: 'trib', dock: 8, lvl: 3 },
   research('Pirate', 17, 10, 'Sans gemmes'),
+  { id: 'trib-storm-2', cost: 'w4-storm', title: 'Tribut 2 de Storm Serpent', note: 'Cetus +10 de plafond', icon: dock('Sky'), where: 'Fishing → quai Sky → Tribute', kind: 'trib', dock: 8, lvl: 3 },
   { id: 'w2x-pirate', cost: 'w4-p2x', title: '2x Pirate Veins', note: 'Aide beaucoup pour les statues 5 et 6 (guide)', icon: A + 'cards/Pirate_Vein.png', where: 'Construct → Research → Vein Spawn Rate 2x', kind: 'x2', vein: 17 },
   statue(3), statue(4),
   research('Arabian', 18, 16, 'Sans gemmes'),
@@ -213,23 +213,35 @@ export function bombCapacity(stats) {
     { id: 'bundle', label: 'Bomber Extraordinaire Bundle', detail: 'Pack payant du Store', status: 'unknown', icon: A + 'menu/Store_Button.png' },
   ];
 
+  // Conditions du guide Cherry Bomb pour passer à la D20 Bomb. Workshop : niveau au plafond actuel
+  // (plafond de base − 22 + bomb_workshop_cap_increase, comme la page Workshop). Free Bomb Chance n'a pas d'index connu.
+  const inc = g.num('bomb_workshop_cap_increase');
+  const ws = (i, max) => { const v = g.at('workshop_array', i); return v === undefined || inc === undefined ? undefined : v >= Math.max(1, max - 22 + inc); };
+  const d20conds = [
+    { label: 'skill Idle Obelisk Mincer', ok: mincer },
+    { label: 'Statue of Nature du Monde 4', ok: nature },
+    { label: 'Workshop D20 Max Charges au plafond', ok: ws(11, 42) },
+    { label: 'Workshop Chance for 3x Charges au plafond', ok: ws(12, 32) },
+    { label: 'Free Bomb Chance au maximum', ok: undefined },
+  ];
+  const list = xs => xs.map(c => c.label).join(', ');
+  const done = d20conds.filter(c => c.ok === true), miss = d20conds.filter(c => c.ok === false), unk = d20conds.filter(c => c.ok === undefined);
+  const condTxt = (miss.length ? ` Reste à faire : ${list(miss)}.` : '') + (done.length ? ` Déjà fait : ${list(done)}.` : '') + (unk.length ? ` À vérifier dans le jeu : ${list(unk)}.` : '');
   let target, reason;
   if (cap < CHERRY_THRESHOLD) {
     target = 'battery';
-    reason = `Capacité sous ~100 000 : mettez les charges Cherry sur la Battery Bomb, la capacité est alors ce qui compte le plus.`;
-  } else if (mincer && nature) {
+    reason = 'Capacité sous ~100 000 : mettez les charges Cherry sur la Battery Bomb, la capacité est alors ce qui compte le plus.';
+  } else if (!miss.length) {
     target = 'd20';
-    reason = 'Idle Obelisk Mincer et Statue of Nature acquis : passez les charges Cherry sur la D20 Bomb (un peu plus de gemmes), à condition d’avoir aussi fini au Workshop Free Bomb Chance, Triple Cherry Chance et D20 Charges (non lisible dans l’export).';
+    reason = `Conditions du guide réunies pour la D20 Bomb (un peu plus de gemmes que la Gem Bomb) : mettez-y les charges Cherry.${condTxt}`;
   } else {
     target = 'gem';
-    const miss = [mincer === false ? 'le skill Idle Obelisk Mincer' : mincer === undefined ? 'le skill Idle Obelisk Mincer (à vérifier)' : null,
-      nature === false ? 'la Statue of Nature du Monde 4' : nature === undefined ? 'la Statue of Nature (à vérifier)' : null].filter(Boolean);
-    reason = `Capacité au-dessus de ~100 000 : les charges Cherry vont sur la Gem Bomb, les gemmes sont le goulot. La D20 Bomb prendra le relais après ${miss.join(' et ') || 'les améliorations Workshop Free Bomb, Triple Cherry et D20'}.`;
+    reason = `Capacité au-dessus de ~100 000 : les charges Cherry vont sur la Gem Bomb, les gemmes sont le goulot. La D20 Bomb prendra le relais une fois les conditions du guide réunies.${condTxt}`;
   }
   return {
     cap, multi, base, battery, batteryShare: battery !== undefined && base > 0 ? battery / base : null,
     sources, goldenGemBomb: gemTrib === undefined ? undefined : gemTrib >= 3,
-    cherry: { target, reason, mincer, nature },
+    cherry: { target, reason, mincer, nature, d20conds },
   };
 }
 
@@ -246,11 +258,11 @@ export function describeNeed(need) {
   const todo = need.lines.filter(l => l.ok === null).map(l => l.r);
   const rest = todo.length ? ` Encore à saisir : ${todo.join(', ')}.` : '';
   if (need.ready) return 'Tout y est, d’après vos saisies.';
-  const b = need.blocker;
-  if (!b) return `Ce que vous avez saisi suffit.${rest}`;
-  const head = b.have > 0
-    ? `Le plus loin : ${b.r}, ${amount(b.r, b.have)} sur ${fmtRes(b.r, b.n)} (×${fmtFactor(b.factor)} à gagner).`
-    : `Le plus loin : ${b.r}, vous n’en avez pas encore (il en faut ${fmtRes(b.r, b.n)}).`;
-  const also = need.lines.filter(l => l.ok === false && l !== b).map(l => l.r);
-  return head + (also.length ? ` Manquent aussi : ${also.join(', ')}.` : '') + rest;
+  // Un rapport n'est pas un temps de farm : on liste tout ce qui manque, dans l'ordre du coût, sans classer.
+  const short = need.lines.filter(l => l.ok === false).map(l => l.have > 0
+    ? `${l.r} ${amount(l.r, l.have)} sur ${amount(l.r, l.n)} (×${fmtFactor(l.factor)})`
+    : `${l.r} (aucune pour l’instant, il en faut ${amount(l.r, l.n)})`);
+  const ok = need.lines.filter(l => l.ok === true).map(l => l.r);
+  if (!short.length) return `Ce que vous avez saisi suffit.${rest}`;
+  return `Il manque : ${short.join(' · ')}.` + (ok.length ? ` Déjà assez : ${ok.join(', ')}.` : '') + rest;
 }
