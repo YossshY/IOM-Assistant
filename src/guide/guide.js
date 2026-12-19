@@ -5,6 +5,7 @@
    ============================================================ */
 import { D } from './data.js';
 import { getter, plan, checklist, worldQuests, obelisk, stage, excelDate, cmpVersion, fmt, STAGES, ORDER } from './engine.js';
+import { COSTS, needs, bombCapacity } from './economy.js';
 
 export { excelDate, cmpVersion, fmt, getter };
 export const LATEST_KNOWN_VERSION = D.LATEST_KNOWN_VERSION;
@@ -136,6 +137,11 @@ function routine(g, s) {
     !erid ? 'Étages de farm recommandés par le jeu jusqu’à Eridanus, puis l’étage 115 (verrouillez Eridanus dessus avec Star Wish).'
       : !arabian ? 'Étage 115 : le meilleur du Monde 4 pour les minerais et les filons jusqu’aux Arabian Veins (Eridanus verrouillée dessus avec Star Wish).'
         : 'Étage 121 dès que vous le tuez en un coup (minerais, et filons depuis les Arabian Veins), sinon 115. Arabian Veins seules : 127 mieux que 118 ; évitez 118 pour les minerais (Golden floor −30 %).') });
+  const B = bombCapacity(g);
+  if (B) out.push({ title: 'Bombes', icon: card({ battery: 'Battery_Bomb', gem: 'Gem_Bomb', d20: 'D20_Bomb' }[B.cherry.target]), text: {
+    battery: 'Charges Cherry sur la Battery Bomb tant que la capacité est sous ~100 000.',
+    gem: `Charges Cherry sur la Gem Bomb : à ${Math.round(B.cap).toLocaleString('fr-FR')} bombes de capacité, plus de capacité ne rapporte presque rien.`,
+    d20: 'Charges Cherry sur la D20 Bomb, si le Workshop est fini (Free Bomb Chance, Triple Cherry Chance, D20 Charges).' }[B.cherry.target] + ' Détails dans « Gemmes et bombes ».' });
   out.push({ title: 'Gemmes', icon: drone('Bear'), text: 'Retour en W3 avec Bear + Elixir + Frogger. Profitez-en pour la pêche, l’archéologie et les étoiles (Elixir + Starburst + Midas).' });
   if (butterfly !== undefined && butterfly >= 1 && (butterfly < 20 || (butQ || 0) < 8)) out.push({ title: 'Butterfly', icon: pet('Butterfly_Default'), text: `Gardez le Frogger actif, hors W4 de préférence : il monte Butterfly (${butterfly}/20) et sa quête (${butQ ?? '?'}/8).` });
   if (!basker2) out.push({ title: 'Archéologie', icon: card('Hades_Idol'), text: 'Mettez de côté des secondes d’archéologie : l’idole Hadès (tribut 2 de Basker ou de Gibbous) permet ensuite de débloquer d’un coup beaucoup de cartes infernales.' });
@@ -173,17 +179,28 @@ function preview(g, s, ob) {
   return out;
 }
 
+/* Le plafond de grade du Prism n'est pas dans l'export : saisi, il rend l'étape exacte. */
+function withInputs(it, g, inputs) {
+  const cap = inputs && inputs.prismCap;
+  if (it.id === 'w4-prism' && Number.isFinite(cap)) {
+    const gr = g.num('prism_fuel_grade');
+    if (gr !== undefined) return Object.assign(it, { status: gr >= cap ? 'done' : 'todo', progress: `grade ${gr} / plafond ${cap}` });
+  }
+  return it;
+}
+
 /**
  * guideFor(stats, manual) — tout ce que la page Guide affiche.
  * manual : { [id]: true } cases cochées à la main (l'export peut dater, ou ne pas savoir).
+ * inputs : { prismCap, stocks } saisis à la main (page Gemmes et bombes), voir inputs.js.
  */
-export function guideFor(stats, manual = {}) {
+export function guideFor(stats, manual = {}, inputs = {}) {
   const g = getter(stats);
   const p = plan(g);
   const s = p.stage;
   const tick = it => (it.status !== 'done' && manual[it.id]) ? Object.assign(it, { status: 'done', manual: true }) : it;
   const stages = p.stages.map(st => Object.assign({}, st, {
-    items: sortStage(st.items).map(decorate).map(tick),
+    items: sortStage(st.items).map(decorate).map(it => withInputs(it, g, inputs)).map(tick),
     routine: st.current ? routine(g, s) : null,
   }));
   const quests = worldQuests(g);
@@ -206,6 +223,7 @@ export function guideFor(stats, manual = {}) {
   if (cur) cur.items.forEach(push);
   stages.filter(x => x.past).forEach(x => x.items.forEach(it => push(Object.assign({}, it, { catchUp: true }))));
 
+  if (inputs && inputs.stocks) for (const it of now) if (COSTS[it.id]) it.need = needs(COSTS[it.id], inputs.stocks);
   return { stage: s, stages, now, quests, obelisk: ob, routine: cur ? cur.routine : [], preview: preview(g, s, ob), malus: s.key === 'w4' ? w4Malus(s.wq) : null };
 }
 

@@ -2,6 +2,8 @@
    view.js — Rendu de la page Guide (HTML). La logique est dans guide.js.
    ============================================================ */
 import { guideFor, menuBadges, statsOf, MENUS, excelDate, cmpVersion, LATEST_KNOWN_VERSION } from './guide.js';
+import { describeNeed } from './economy.js';
+import { loadInputs, guideInputs } from './inputs.js';
 
 const MANUAL_KEY = 'iom-guide-manual';
 const WIKI = 'https://shminer.miraheze.org/wiki/';
@@ -58,6 +60,7 @@ function actionCard(it, n) {
       <div class="g-meta">${whereChip(it)}${progChip(it)}</div>
       ${it.detail ? `<p class="g-txt">${esc(it.detail)}</p>` : ''}
       ${it.cost ? `<p class="g-cost"><b>Coût</b> ${esc(it.cost)}</p>` : ''}
+      ${describeNeed(it.need) ? `<p class="g-need"><b>Vos réserves</b> ${esc(describeNeed(it.need))}</p>` : ''}
       <div class="g-btns">
         ${menu ? `<button class="pixbtn ghost" data-g-go="${esc(it.menu)}">Voir ${esc(menu.label)}</button>` : ''}
         ${it.link ? `<a class="pixbtn ghost" href="${esc(it.link)}" target="_blank" rel="noopener">Wiki ↗</a>` : ''}
@@ -200,7 +203,7 @@ export function renderGuide(root, exp, opts = {}) {
   }
   const manual = loadManual();
   // Les vieux exports rangent les stats en liste d'objets : on les remet à plat.
-  const G = guideFor(statsOf({ stats: exp.stats }) || {}, manual);
+  const G = guideFor(statsOf({ stats: exp.stats }) || {}, manual, guideInputs(loadInputs()));
   root.innerHTML = hero(G, exp) + nowPanel(G) + pathPanel(G) + routinePanel(G) + obeliskPanel(G) + questsPanel(G) + FOOT;
   wire(root, exp, opts);
   return menuBadges(G);

@@ -367,6 +367,32 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 .g-wqlist li{padding:8px 0;border-bottom:2px solid #00000055}
 .g-wqlist li b{font-size:8px;color:var(--amber)}
 .g-foot{font-size:17px;color:var(--muted);line-height:1.5;margin:18px 4px}
+/* page Gemmes et bombes */
+.g-need,.g-buy-tt,.g-field small,.g-field em,.g-big{font-family:'VT323',ui-monospace,monospace}
+.g-need{font-size:18px;line-height:1.25;color:#a8e9ff;margin:6px 0}
+.g-need b{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--cyan);margin-right:6px}
+.g-big{font-size:26px;color:var(--gold)}
+.g-h4{font-size:8px;color:var(--amber);margin:14px 0 8px}
+.g-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.g-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.g-field-l{display:flex;align-items:center;gap:6px;font-size:8px;line-height:1.4;color:var(--ink)}
+.g-field-ic{width:22px;height:22px;object-fit:contain;image-rendering:pixelated;flex:0 0 22px}
+.g-field input{width:100%;box-sizing:border-box;font-family:'VT323',ui-monospace,monospace;font-size:20px;padding:4px 8px}
+.g-field input.g-bad{border-color:var(--red)}
+.g-field small{font-size:16px;line-height:1.15;color:var(--muted)}
+.g-field em{font-style:normal;font-size:16px;line-height:1.15;color:var(--red)}
+.g-buys{list-style:none;margin:0;padding:0}
+.g-buy{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:2px solid #00000055}
+.g-buy .g-box{cursor:default;margin-top:2px}
+.g-buy .g-prog{white-space:normal}
+.g-buy-bd{flex:1;min-width:0}
+.g-buy-bd .g-src{display:block;line-height:1.2;margin:3px 0 0}
+.g-buy-tt{font-size:19px;line-height:1.15}
+.g-buy-tt i{font-style:normal;color:var(--muted)}
+.g-buy.done .g-buy-tt{color:var(--muted)}
+.g-chip{font-family:'VT323',ui-monospace,monospace;font-size:17px;padding:0 6px;border:2px solid;border-radius:4px}
+.g-chip.ok{color:var(--green);border-color:var(--green)}
+.g-chip.miss{color:var(--amber);border-color:#ffb34766}
 .menu-btn{position:relative}
 .menu-btn .badge{position:absolute;z-index:2;top:4px;right:4px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;
   font-size:8px;line-height:1;color:#fff;background:#c0303c;border:2px solid #000;border-radius:9px;box-shadow:1px 1px 0 #000}
@@ -410,6 +436,9 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 <!-- GUIDE (accueil) -->
 <section id="page-guide" class="page hidden">
   <div id="guideRoot"></div>
+</section>
+<section id="page-gems" class="page hidden">
+  <div id="gemsRoot"></div>
 </section>
 
 <!-- DASHBOARD -->
@@ -681,6 +710,7 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
   <div class="menu-section"><h2>Guide</h2>
     <div class="menu-grid">
       <div class="menu-btn" data-go="guide"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/menu/Contracts_Button.png" alt=""></span><span class="lb">Guide</span></div>
+      <div class="menu-btn" data-go="gems"><span class="badge" aria-hidden="true"></span><span class="ic"><img src="assets/cards/Gem_Bomb.png" alt=""></span><span class="lb">Gemmes</span></div>
     </div>
   </div>
   <div class="menu-section"><h2>Permanent</h2>

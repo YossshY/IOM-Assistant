@@ -39,6 +39,8 @@ import { ACTIONABLE_NOW } from './game/progress/phrases.js';
 import { MANUAL_STOCKS } from './game/progress/stocks.js';
 import { renderGuide, pruneManual } from './guide/view.js';
 import { excelDate } from './guide/guide.js';
+import { renderGems } from './guide/gems-view.js';
+import { loadInputs, saveInputs, addGemReading } from './guide/inputs.js';
 
 /** Date de l'export : raw.time est une date Excel (jours depuis le 30/12/1899), pas une durée de run. */
 function fmtExportDate(serial){
@@ -248,8 +250,21 @@ function renderGuidePage(){
   setMenuBadges(badges);
 }
 
+/* Page Gemmes et bombes : ses saisies changent aussi le guide (Prism, réserves) et le stock de gemmes de la page Stats. */
+function onGemsChange({ kind, value }){
+  if(kind==='gems' && value>0){
+    C.setStock(state.col,'gems',value); C.saveCollections(state.col);
+    renderStocks(); renderProgress(); renderRoadmap();
+  }
+  renderGuidePage();
+}
+function renderGemsPage(){
+  try{ renderGems($('#gemsRoot'), currentExport(), { go:show, onChange:onGemsChange }); }
+  catch(err){ console.error(err); $('#gemsRoot').innerHTML='<div class="panel"><h2>Gemmes et bombes</h2><p class="msg err">La page n’a pas pu lire cet export : '+esc(err.message||err)+'</p></div>'; }
+}
+
 function renderAll(){
-  renderGuidePage();renderTop();renderDash();renderRoadmap();renderAllStats();renderFishing();renderArchaeology();
+  renderGuidePage();renderGemsPage();renderTop();renderDash();renderRoadmap();renderAllStats();renderFishing();renderArchaeology();
   renderCards();renderPets();renderArtifacts();renderWorkshop();
   renderSkills();renderDrones();renderChallenges();renderStore();
   renderConstruct();renderStars();renderHistory();
@@ -387,6 +402,10 @@ document.addEventListener('change',e=>{
   if(!inp) return;
   C.setStock(state.col, inp.dataset.stock, inp.value);
   C.saveCollections(state.col);
+  if(inp.dataset.stock==='gems' && +inp.value>0){
+    const v=loadInputs(); addGemReading(v,+inp.value); saveInputs(v);
+    renderGemsPage(); renderGuidePage();
+  }
   renderProgress();
   renderRoadmap();
 });
@@ -1685,5 +1704,5 @@ $('#histSelect')?.addEventListener('change',e=>{
   }
 })();
 renderCards();renderPets();renderArtifacts();renderWorkshop();renderSkills();renderDrones();renderChallenges();renderStore();renderConstruct();renderStars();renderFishing();renderArchaeology();renderHistory();renderDashTools();renderDashCaps();renderStocks();renderProgress();renderRoadmap();
-renderGuidePage();renderTop();
+renderGuidePage();renderGemsPage();renderTop();
 show('guide');
