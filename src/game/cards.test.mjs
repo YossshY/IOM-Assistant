@@ -53,3 +53,14 @@ test('chaque carte a un id unique, une catégorie affichée et une image présen
   assert.deepStrictEqual(missing, []);
   assert.strictEqual(visibleCards(4).length, ALL_CARDS.length);
 });
+
+test('ordre du menu Cards du jeu (captures de décembre 2026)', async () => {
+  const { VEIN_CARDS, BOMB_CARDS } = await import('./cardsData.js');
+  const ids = (list, n) => list.slice(0, n).map(c => c.id.replace(/^[a-z]+_/, ''));
+  assert.deepStrictEqual(ids(VEIN_CARDS, 16), ['stone', 'magma', 'virtual', 'space', 'cloud', 'atomic', 'deepsea', 'beach', 'valley',
+    'jungle', 'volcano', 'jurassic', 'roman', 'industrial', 'warfront', 'neon']);
+  assert.deepStrictEqual(ids(BOMB_CARDS, 13).slice(9), ['battery', 'd20', 'veinmorpher', 'founders']);
+  assert.deepStrictEqual(ids(MISC_CARDS, 36).slice(18), ['archabil', 'goldvein', 'rainbowvein', 'gleamvein', 'fuel', 'bluecow', 'alex',
+    'frozenara', 'celio', 'vydn', 'lute', 'julk', 'tellacon', 'buns', 'petpet', 'rod', 'code', 'pizza']);
+  assert.strictEqual(MISC_CARDS.length, 50);
+});

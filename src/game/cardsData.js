@@ -100,6 +100,19 @@ export const MISC_CARDS = [
   M('buns','Buns','Pet Quest Req -1%','-2%','-4%',{icon:'assets/cards/Misc_Buns.png'}),
   M('petpet','Pet Pet','Pet Level Up +1%','+2%','+4%',{icon:'assets/cards/Misc_Pet_Pet.png'}),
 ];
+/* Ordre du menu Cards du jeu (captures de décembre 2026) : les 36 premières cartes sont vérifiées.
+   Les autres suivent, dans l'ordre du wiki, tant qu'on n'a pas vu la suite du menu. */
+const MISC_GAME_ORDER = [
+  'superstar','novagiant','minername','lootbug','goldbug','prestige','freebie','stonks','superstonks',
+  'contract','void','goldvoid','rainbowvoid','world1','world2','world3','goldore','sushi',
+  'archabil','goldvein','rainbowvein','gleamvein','fuel','bluecow','alex','frozenara','celio',
+  'vydn','lute','julk','tellacon','buns','petpet','rod','code','pizza',
+];
+{
+  const pos = new Map(MISC_CARDS.map((c, i) => [c, i]));
+  const rank = c => { const k = MISC_GAME_ORDER.indexOf(c.id.replace(/^misc_/, '')); return k >= 0 ? k : 1000 + pos.get(c); };
+  MISC_CARDS.sort((a, b) => rank(a) - rank(b));
+}
 
 const FX = {
   bombs: ['On Recharge: 50% to Gain 2x Bomb', '2x', '3x', 'N/A'],
@@ -132,8 +145,8 @@ export const BOMB_CARDS = [
   C('bombs','cherry','Cherry Bomb',1,'Cherry_Bomb.png'),
   C('bombs','battery','Battery Bomb',1,'Battery_Bomb.png'),
   C('bombs','d20','D20 Bomb',1,'D20_Bomb.png'),
-  C('bombs','founders','Founders Bomb',1,'Founders_Bomb.png'),
   C('bombs','veinmorpher','Veinmorpher Bomb',2,'Veinmorpher_Bomb.png'),
+  C('bombs','founders','Founders Bomb',1,'Founders_Bomb.png'),
 ];
 
 /* Vein cards — Construct / Stargazing costs */
@@ -142,11 +155,11 @@ export const VEIN_CARDS = [
   C('veins','magma','Magma Vein',1,'Magma_Vein.png'),
   C('veins','virtual','Virtual Vein',2,'Virtual_Vein.png'),
   C('veins','space','Space Vein',2,'Space_Vein.png'),
-  C('veins','atomic','Atomic Vein',2,'Atomic_Vein.png'),
   C('veins','cloud','Cloud Vein',2,'Cloud_Vein.png'),
+  C('veins','atomic','Atomic Vein',2,'Atomic_Vein.png'),
+  C('veins','deepsea','Deepsea Vein',2,'Deepsea_Vein.png'),
   C('veins','beach','Beach Vein',2,'Beach_Vein.png'),
   C('veins','valley','Valley Vein',2,'Valley_Vein.png'),
-  C('veins','deepsea','Deepsea Vein',2,'Deepsea_Vein.png'),
   C('veins','jungle','Jungle Vein',2,'Jungle_Vein.png'),
   C('veins','volcano','Volcano Vein',2,'Volcano_Vein.png'),
   C('veins','jurassic','Jurassic Vein',3,'Jurassic_Vein.png'),
