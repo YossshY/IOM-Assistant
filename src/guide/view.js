@@ -6,6 +6,16 @@ import { guideFor, menuBadges, statsOf, MENUS, excelDate, cmpVersion, LATEST_KNO
 const MANUAL_KEY = 'iom-guide-manual';
 const WIKI = 'https://shminer.miraheze.org/wiki/';
 
+/** Après un nouvel export : on oublie les cases manuelles des étapes que l'export sait lire
+    (il fait foi), on garde celles qu'il ne voit pas (« à vérifier »). */
+export function pruneManual(stats) {
+  const m = loadManual();
+  if (!Object.keys(m).length || !stats) return;
+  const G = guideFor(statsOf({ stats }) || {}, {});
+  for (const it of G.stages.flatMap(s => s.items)) if (m[it.id] && it.status !== 'unknown') delete m[it.id];
+  saveManual(m);
+}
+
 export function loadManual() {
   try { return JSON.parse(localStorage.getItem(MANUAL_KEY) || '{}') || {}; } catch { return {}; }
 }
@@ -89,7 +99,7 @@ function progressBar(done, total) {
 
 function hero(G, meta) {
   const s = G.stage, ob = G.obelisk;
-  const date = meta.time !== undefined && isFinite(meta.time) ? excelDate(meta.time) : null;
+  const date = Number.isFinite(meta.time) ? excelDate(meta.time) : null;
   const dateTxt = date ? date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue';
   const newer = meta.version && /^v?\d/.test(meta.version) && cmpVersion(meta.version, LATEST_KNOWN_VERSION) > 0;
   const tiles = [
@@ -123,7 +133,7 @@ function pathPanel(G) {
   return `<div class="panel g-path"><h2>Parcours</h2>
     ${cur ? `<h3 class="g-h3"><a href="${esc(cur.link)}" target="_blank" rel="noopener">${esc(cur.label)} ↗</a></h3>
       ${progressBar(done, cur.items.length)}
-      <p class="g-lead">Cochez une étape faite depuis l’export ; un nouvel export la confirmera. Touchez une étape pour le détail.</p>
+      <p class="g-lead">Cochez une étape faite depuis l’export. Au prochain import, l’export fait foi pour ce qu’il sait lire ; vos cases restent pour le reste. Touchez une étape pour le détail.</p>
       <ol class="g-steps">${cur.items.map(stepRow).join('')}</ol>` : ''}
     ${past.map(st => `<details class="g-past"><summary>${esc(st.label)} · ${left(st) ? `${left(st)} à finir` : 'terminé'}</summary>
       <ol class="g-steps">${st.items.map(stepRow).join('')}</ol></details>`).join('')}
@@ -150,7 +160,7 @@ function obeliskPanel(G) {
   ].filter(Boolean);
   return `<div class="panel g-ob"><h2>Mur de l’obélisque</h2>
     <div class="g-obgrid">${rows.map(([k, v]) => `<div class="g-tile"><small>${esc(k)}</small><b>${v}</b></div>`).join('')}</div>
-    <p class="g-txt">Chaque obélisque a environ ${o.next > 61 ? '9,5' : '2,8'} fois plus d’armure que le précédent. Vous avez battu le ${o.level} : il vous faut à peu près ce facteur de plus en dégâts, objets de combat compris. ${o.reduction ? `Votre réduction d’armure (${Math.round(o.reduction * 100)} %) n’est pas appliquée ici : le wiki ne dit pas comment ses sources se cumulent.` : ''}</p>
+    <p class="g-txt">Chaque obélisque a environ ${o.next > 61 ? '9,5' : '2,8'} fois plus d’armure que le précédent. Comptez au plus ce facteur de dégâts en plus (objets de combat compris) par rapport au jour où vous avez battu l’Obélisque ${o.level} ; moins si vos dégâts ont monté depuis. ${o.reduction ? `Votre réduction d’armure (${Math.round(o.reduction * 100)} %) n’est pas appliquée ici : le wiki ne dit pas comment ses sources se cumulent.` : ''}</p>
     ${o.unlock ? `<p class="g-txt"><b>À l’Obélisque ${o.next}</b> : ${esc(o.unlock)}</p>` : ''}
     <p class="g-src"><a href="${WIKI}Obelisk" target="_blank" rel="noopener">Formules : page Obelisk du wiki ↗</a></p>
   </div>`;

@@ -141,7 +141,7 @@ export function generateRecommendations(stats, profile, col = {}) {
     recs.push({
       priority: 9, category: 'context',
       title: `Contexte : écart OB${ob + 1}`,
-      reason: `Armure OB${ob + 1} : ${fmt(nextArmor)}, soit ×${step.toFixed(1)} par rapport à l'OB${ob} déjà battu : il faut à peu près autant de dégâts en plus, items compris. Les bombes ne touchent pas l'Obelisk — les leviers ci-dessus (cards, tributes, notices, prestige) comblent l'écart. Simulateur : ${EXTERNAL_TOOLS.obeliskFight.name}.`,
+      reason: `Armure OB${ob + 1} : ${fmt(nextArmor)}, soit ×${step.toFixed(1)} par rapport à l'OB${ob} déjà battu : il faut au plus autant de dégâts en plus qu'au jour de cette victoire, items compris. Les bombes ne touchent pas l'Obelisk — les leviers ci-dessus (cards, tributes, notices, prestige) comblent l'écart. Simulateur : ${EXTERNAL_TOOLS.obeliskFight.name}.`,
       confidence: 'confirmed',
       progress: gapRatio,
       source: EXTERNAL_TOOLS.obeliskFight.url,
@@ -196,9 +196,9 @@ function pushArmorUnlockLevers(recs, col, stats, profile, gapRatio, fishes, armo
   if (pickGap?.blocked) {
     recs.push({
       priority: 2, category: 'math',
-      title: `Combler ×${pickGap.needMulti} de pioche (OB${pickGap.obNext})`,
-      reason: pickGap.note + ` Estimateur wiki armor + export pickaxe_damage.`,
-      confidence: 'confirmed',
+      title: `Combler au plus ×${(+pickGap.needMulti).toFixed(1)} de dégâts (OB${pickGap.obNext})`,
+      reason: pickGap.note + ` Formules d'armure du wiki (page Obelisk).`,
+      confidence: 'probable',
       progress: pickGap.gapRatio,
       source: SOURCES.wiki_obelisk,
     });

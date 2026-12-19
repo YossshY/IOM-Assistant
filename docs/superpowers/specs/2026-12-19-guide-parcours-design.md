@@ -50,7 +50,10 @@ Pourquoi : avancer plus vite sans relire les guides du wiki ni deviner où l'on 
 
 ## Décisions prises pendant la réalisation (19/12/2026)
 
-- **Police** : Press Start 2P reste pour les titres, étiquettes et boutons ; les textes longs du guide sont en Pixelify Sans (police pixel plus lisible à 13-14 px).
+- **Police** : Press Start 2P reste pour les titres, étiquettes et boutons ; les textes longs du guide sont en VT323 (police pixel aux chiffres nets ; Pixelify Sans, essayée d'abord, confondait 5/S et 2/8 dans les coûts).
+- **Prism** : le plafond de grade 50 cumule 7 sources (base 10, Dionysus, Mnemosyne, carte, défi divin, Statue of Semblance, tribut 1 de Basker). L'export ne donne pas le plafond actuel : l'étape est « à faire » sous le grade 10, « à vérifier » au-delà.
+- **Obélisque des vieux exports** : sans `obelisk_level`, déduit du cap d'XP ((cap − 30) / 5), comme l'ancien site.
+- **Cases manuelles** : au prochain import, l'export fait foi pour les étapes qu'il sait lire ; les cases des étapes « à vérifier » restent.
 - **Téléphone** : sous 720 px, le menu de droite devient un tiroir ouvert par un bouton « MENU » (avec le total des badges). L'ancien menu fixe prenait la moitié de l'écran et coupait des icônes.
 - **Obélisque** : plus de comparaison « pioche contre armure ». `pickaxe_damage` ne compte pas les objets de combat (1,19e32 a battu l'Ob 66 à 4,97e33 d'armure). Le repère est le saut d'armure depuis le dernier obélisque battu (×9,5 après l'Ob 61), dans le guide comme dans le tableau de bord.
 - **Malus de vitesse du Monde 4** : −10 % aux quêtes 1, 4, 7, 12, 15 et 23 (lu dans la liste des quêtes).

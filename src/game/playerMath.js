@@ -101,7 +101,7 @@ export function estimatePickaxeGap(stats = {}, profile = {}) {
     needMulti: +needMulti.toFixed(3),
     noticeLevelsNeeded: noticeLevels,
     blocked,
-    confidence: 'confirmed',
-    note: `OB${ob + 1} : armure ×${needMulti.toFixed(1)} par rapport à l'OB${ob} déjà battu. Il te faut à peu près autant de dégâts en plus, items compris (≈ ${noticeLevels} niv. de Notice Pickaxe & Bomb à 1,15× si tu n'as que ça).`,
+    confidence: 'probable',
+    note: `OB${ob + 1} : armure ×${needMulti.toFixed(1)} par rapport à l'OB${ob} déjà battu. Il te faut au plus autant de dégâts en plus qu'au jour de cette victoire, items compris (≈ ${noticeLevels} niv. de Notice Pickaxe & Bomb à 1,15× si tu n'as que ça).`,
   };
 }

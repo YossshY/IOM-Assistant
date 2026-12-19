@@ -37,7 +37,7 @@ import { applyExportArrays, listUnmappedSkillNodes } from './game/exportArrays.j
 import { DASHBOARD_GOALS, DEFAULT_PROGRESS_GOAL, progressSnapshot, progressOverview } from './game/progress/dashboard.js';
 import { ACTIONABLE_NOW } from './game/progress/phrases.js';
 import { MANUAL_STOCKS } from './game/progress/stocks.js';
-import { renderGuide } from './guide/view.js';
+import { renderGuide, pruneManual } from './guide/view.js';
 import { excelDate } from './guide/guide.js';
 
 /** Date de l'export : raw.time est une date Excel (jours depuis le 30/12/1899), pas une durée de run. */
@@ -217,6 +217,7 @@ function doImport(text){
   applyExportArrays(state.col, parsed.stats);
   C.saveCollections(state.col);
   state.history=saveImport(parsed);
+  try{ pruneManual(parsed.stats); }catch(err){ console.error(err); }
   const menus=parsed.stats.skill_tree_nodes_array?' · menus importés':'';
   el.innerHTML=`✅ ${parsed.version} — ${parsed.statCount} stats`+(parsed.unknownKeys.length?` · <span class="warn">${parsed.unknownKeys.length} inconnues</span>`:'')+menus+` · OB ${state.profile.obeliskLevel??'?'} · W${state.profile.maxWorld??'?'}`;
   el.className='msg ok';
@@ -337,7 +338,7 @@ function renderDashMath(){
     <div class="math-card"><b>Lootbug 2× ${loot.worth?'OUI':'non'}</b><span>+${loot.extraGems} gems vs coût ${loot.cost}</span>
       <small>${loot.note} · 🟡</small></div>`;
   if(gap){
-    h+=`<div class="math-card"><b>×${(+gap.needMulti).toFixed(1)} dégâts</b><span>OB${gap.obNext} vs OB${gap.obNext-1} battu</span>
+    h+=`<div class="math-card"><b>≤ ×${(+gap.needMulti).toFixed(1)} dégâts</b><span>OB${gap.obNext} vs OB${gap.obNext-1} battu</span>
       <small>${gap.note}</small></div>`;
   }
   h+=`</div><p class="muted" style="margin-top:8px">Estimateurs maison (wiki + export). Détail bombs/Founder → <a href="${EXTERNAL_TOOLS.obeliskFarm.url}" target="_blank" rel="noopener">ObeliskFarm</a>.</p>`;

@@ -31,10 +31,10 @@ test('filons comptés en nombre : 16 = mondes 1 à 3, Wonderland à faire', () =
   assert.strictEqual(G.quests[1].met, false);
 });
 
-test('Prism : grade 15/50, à faire', () => {
+test('Prism : grade 15, plafond actuel inconnu → à vérifier', () => {
   const it = guideFor(statsOf(dec)).stages.flatMap(s => s.items).find(i => i.id === 'w4-prism');
-  assert.strictEqual(it.progress, '15/50');
-  assert.strictEqual(it.status, 'todo');
+  assert.strictEqual(it.progress, 'grade 15');
+  assert.strictEqual(it.status, 'unknown');
 });
 
 test('Maintenant : la quête 2 d’abord (via Wonderland), 5 actions, pas de doublon', () => {
@@ -65,10 +65,19 @@ test('routine W4 : étage de farm selon Eridanus', () => {
   assert.ok(/121/.test(w)); // exemple du wiki : Arabian recherché
 });
 
-test('export d’octobre (v2.2.30) : même joueur, Prism 0/50', () => {
+test('export d’octobre (v2.2.30, sans obelisk_level) : Ob 65 par le cap d’XP, Prism 0 à faire', () => {
   const G = guideFor(statsOf(oct));
   assert.strictEqual(G.stage.key, 'w4');
-  assert.strictEqual(G.stages.flatMap(s => s.items).find(i => i.id === 'w4-prism').progress, '0/50');
+  assert.strictEqual(G.stage.ob, 65);
+  assert.strictEqual(G.obelisk.next, 66);
+  const p = G.stages.flatMap(s => s.items).find(i => i.id === 'w4-prism');
+  assert.deepStrictEqual([p.progress, p.status], ['grade 0', 'todo']);
+});
+
+test('export v2.2.6 (ni obelisk_level ni worlds_unlocked) : Ob 64, Monde 3 estimé', () => {
+  const G = guideFor(statsOf(load('exportstats-v2.2.6.json')));
+  assert.deepStrictEqual([G.stage.ob, G.stage.key, G.stage.guessed], [64, 'w3', true]);
+  assert.deepStrictEqual(G.quests, []);
 });
 
 test('début de partie : Monde 1, aucune étape W2+, pas de quête W4', () => {

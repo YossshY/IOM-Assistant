@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IOM Progress Assistant</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#1a1420; --panel:#3d1f24; --panel2:#4a2830; --line:#7a4a52;
@@ -296,11 +296,11 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 }
 
 /* ---- Guide ---- */
-.g-txt,.g-lead,.g-cost,.g-next li,.g-warn,.g-foot,.g-step-tt,.g-where,.g-src{font-family:'Pixelify Sans',system-ui,sans-serif}
-.g-txt{font-size:14px;line-height:1.45;margin:6px 0;color:var(--ink)}
+.g-txt,.g-lead,.g-cost,.g-next li,.g-warn,.g-foot,.g-step-tt,.g-where,.g-src{font-family:'VT323',ui-monospace,monospace}
+.g-txt{font-size:19px;line-height:1.25;margin:6px 0;color:var(--ink)}
 .g-txt a,.g-foot a,.g-src a{color:var(--cyan)}
-.g-lead{font-size:13px;line-height:1.4;color:var(--muted);margin:0 0 12px}
-.g-warn{font-size:13px;line-height:1.4;color:var(--amber);margin:10px 0 0}
+.g-lead{font-size:18px;line-height:1.25;color:var(--muted);margin:0 0 12px}
+.g-warn{font-size:18px;line-height:1.25;color:var(--amber);margin:10px 0 0}
 .g-h3{font-size:9px;margin:14px 0 8px}.g-h3 a{color:var(--amber);text-decoration:none}
 .g-tiles,.g-obgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .g-tile{padding:10px;border:3px solid var(--line);border-radius:6px;background:#120d16}
@@ -317,10 +317,10 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 .g-act-bd{flex:1;min-width:0}
 .g-act h3{margin:0 0 6px;font-size:9px;line-height:1.6;color:var(--amber)}
 .g-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0}
-.g-where{font-size:13px;color:var(--cyan)}
+.g-where{font-size:18px;color:var(--cyan)}
 .g-prog{font-size:8px;color:#120d16;background:var(--cyan);border-radius:3px;padding:3px 6px;white-space:nowrap}
-.g-src{font-size:12px;color:var(--muted)}
-.g-cost{font-size:13px;line-height:1.45;color:#ffe9a8;margin:6px 0}
+.g-src{font-size:17px;color:var(--muted)}
+.g-cost{font-size:18px;line-height:1.25;color:#ffe9a8;margin:6px 0}
 .g-cost b{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--gold);margin-right:6px}
 .g-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .g-btns a.pixbtn{text-decoration:none;display:inline-block}
@@ -337,7 +337,7 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 .g-step summary:hover{background:#2a1a2066}
 .g-step.done .g-step-tt{color:var(--muted);text-decoration:line-through;text-decoration-color:#82e58d99}
 .g-step-ic{width:28px;height:28px;object-fit:contain;image-rendering:pixelated;flex:0 0 28px}
-.g-step-tt{flex:1;font-size:14px;line-height:1.3;min-width:0}
+.g-step-tt{flex:1;font-size:19px;line-height:1.15;min-width:0}
 .g-box{flex:0 0 26px;width:26px;height:26px;padding:0;font:inherit;font-size:11px;line-height:1;cursor:pointer;
   background:#120d16;color:var(--green);border:3px solid var(--line);border-radius:4px}
 .g-box.done{background:#1f3a24;border-color:var(--green)}
@@ -349,7 +349,7 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 .g-past{margin:10px 0;border:3px solid var(--line);border-radius:6px;background:#120d1688}
 .g-past>summary{cursor:pointer;padding:9px 10px;font-size:8px;color:var(--muted)}
 .g-past .g-steps{padding:0 8px 8px}
-.g-next{margin:0;padding-left:18px}.g-next li{font-size:14px;line-height:1.45;margin:6px 0}
+.g-next{margin:0;padding-left:18px}.g-next li{font-size:19px;line-height:1.25;margin:6px 0}
 .g-next b{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--violet);margin-right:6px}
 .g-rt{list-style:none;margin:0;padding:0}
 .g-rt li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:2px solid #00000055}
@@ -366,7 +366,7 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
 .g-wqlist{margin:6px 0 0;padding-left:0;list-style:none}
 .g-wqlist li{padding:8px 0;border-bottom:2px solid #00000055}
 .g-wqlist li b{font-size:8px;color:var(--amber)}
-.g-foot{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 4px}
+.g-foot{font-size:17px;color:var(--muted);line-height:1.5;margin:18px 4px}
 .menu-btn{position:relative}
 .menu-btn .badge{position:absolute;z-index:2;top:4px;right:4px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;
   font-size:8px;line-height:1;color:#fff;background:#c0303c;border:2px solid #000;border-radius:9px;box-shadow:1px 1px 0 #000}
@@ -376,7 +376,7 @@ input[type=number],input[type=text],select{background:#120d16;color:var(--ink);b
   .g-act-ic{flex-basis:auto;width:56px;height:56px}
   .g-wqgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
   .g-step-bd{padding-left:8px}
-  .g-txt,.g-step-tt,.g-next li{font-size:13px}
+  .g-txt,.g-step-tt,.g-next li{font-size:18px}
 }
 
 /* ---- WIP popup ---- */

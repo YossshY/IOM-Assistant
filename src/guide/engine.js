@@ -92,7 +92,7 @@ import { D } from './data.js';
     const count = (arr, pred) => arr ? arr.filter(x => typeof x === 'number' && pred(x)).length : undefined;
     const chal = g.arr('challenge_upgrades_array', 'challenge_rewards_array');
     return {
-      ob: g.num('obelisk_level'),
+      ob: obLevel(g),
       worlds: g.num('worlds_unlocked'),
       wq: g.num('world_4_quest_progress'),
       bh: g.num('black_hole_level'),
@@ -141,6 +141,15 @@ import { D } from './data.js';
     world = Math.max(1, Math.min(4, Math.round(world)));
     const key = world === 1 ? ((h.ob || 0) < 19 ? 'w1' : 'w1c') : 'w' + world;
     return { world, ob: h.ob, wq: h.wq, key, label: STAGES[key].label, link: STAGES[key].link, guessed };
+  }
+
+  /* Obélisques battus : obelisk_level (exports récents), sinon déduit du cap d'XP (+5 par obélisque,
+     comme l'ancien site : 360 → 66 sur l'export du 18/12/2026 qui donne aussi obelisk_level = 66). */
+  function obLevel(g) {
+    const ob = g.num('obelisk_level');
+    if (ob !== undefined) return ob;
+    const cap = g.num('xp_level_cap');
+    return cap !== undefined ? Math.max(0, Math.round((cap - 30) / 5)) : undefined;
   }
 
   /* ---------- Étapes ---------- */
@@ -249,7 +258,10 @@ import { D } from './data.js';
       const n = known ? v.filter(x => x > 0).length : undefined;
       return { id: 'w4-ws', stage: 'w4', group: 'Dégâts', title: 'Atelier, onglet World 4 : Pickaxe & Bomb Damage et les 4 autres', detail: '+0,10x de dégâts de pioche et de bombes par niveau (max 52) : un vrai levier contre l’armure. Puis Starfruit, Bomb of Plenty Multi, Bomb Recharge, Lootfrog Loot. Coûts : voir l’Atelier.', status: known ? (n === 5 ? 'done' : 'todo') : 'unknown', progress: known ? `${n}/5 commencées` : undefined, link: W + 'Workshop' };
     },
-    h => ({ id: 'w4-prism', stage: 'w4', group: 'Drones', title: 'Grade du drone Prism proche du maximum (45+/50)', detail: 'Le guide : si le Prism est sous-niveau, vous n’êtes pas prêt ; retournez en W3 monter ses niveaux de grade (drone équipé et alimenté) avant de farmer les minerais du W4.', status: st(h.grade('prism'), 45), progress: h.grade('prism') !== undefined ? `${h.grade('prism')}/50` : undefined, link: PG + '#General_Early_Advice' }),
+    // Plafond 50 = base 10 + Dionysus 5 + Mnemosyne 5 + carte 10 + défi divin 5 + Statue of Semblance 10
+    // + tribut 1 de Blackened Basker 5 (page Drones du wiki). L'export ne donne pas le plafond actuel :
+    // sous 10 (plafond de base) c'est sûrement à faire, au-delà c'est à vérifier dans le jeu.
+    h => ({ id: 'w4-prism', stage: 'w4', group: 'Drones', title: 'Grade du drone Prism à son plafond actuel', detail: 'Le guide : si le Prism est sous-niveau, vous n’êtes pas prêt ; retournez en W3 monter ses niveaux de grade (drone équipé et alimenté) avant de farmer les minerais du W4. Le plafond (50 au maximum) monte avec les idoles Dionysus et Mnemosyne, la carte du Prism, un défi divin, la Statue of Semblance et le tribut 1 de Blackened Basker : comparez votre grade au plafond affiché dans le menu Drones.', status: h.grade('prism') === undefined ? 'unknown' : h.grade('prism') < 10 ? 'todo' : 'unknown', progress: h.grade('prism') !== undefined ? `grade ${h.grade('prism')}` : undefined, link: W + 'Drones#Drone_Suit_Grade_Caps' }),
     h => veinItem({ id: 'w4-wonder', stage: 'w4', group: 'Filons', title: 'Rechercher les Wonderland Veins', detail: 'Quête 2. Rapide, sauf si les Neon Veins manquent : c’est elles qu’il faut farmer.', link: PG + '#The_World_Quests,_part_1' }, h.veins, 16),
     h => {
       const keys = ['chain', 'veinseeker', 'void', 'prism'];
@@ -349,7 +361,7 @@ import { D } from './data.js';
     return 2.026e33 * Math.pow(30, level - 61);
   }
   function obelisk(g) {
-    const ob = g.num('obelisk_level');
+    const ob = obLevel(g);
     if (ob === undefined) return null;
     const next = Math.round(ob) + 1;
     const red = g.num('obelisk_armor_reduction');
