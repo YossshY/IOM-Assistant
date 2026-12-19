@@ -83,7 +83,7 @@ assert(workshopEffectiveMax(chain, caps) === 25, `chain max expected 25 got ${wo
 
 assert(ORE_CARDS.length === 86, `86 ore cards, got ${ORE_CARDS.length}`);
 assert(BAR_CARDS.length === 77, `77 bar cards, got ${BAR_CARDS.length}`);
-assert(MISC_CARDS.length === 45, `45 misc cards, got ${MISC_CARDS.length}`);
+assert(MISC_CARDS.length === 50, `50 misc cards (wiki v2.2.23 sans Mana), got ${MISC_CARDS.length}`);
 assert(VEIN_CARDS.some(c => c.id === 'veins_volcano'), 'Volcano vein card');
 assert(ALL_CARDS.some(c => c.id === 'misc_relic'), 'Relic misc card');
 assert(ALL_CARDS.some(c => c.id === 'fish_glacial_shellstealer' && c.icon), 'Glacial icon');

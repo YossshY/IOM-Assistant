@@ -25,7 +25,7 @@ export const ORE_CARDS = ORES_RAW.map(o => ({
   world: worldOfFloor(o.floor),
   icon: 'assets/ores/' + o.id + '.png',
   mod: o.mod || null,
-  effect: ['Ore Gain 1.50x', '2x', '4x-21.23x', '+0.12x/+0.02x'],
+  effect: ['Ore Gain 1.50x', '2x', '4x-20.95x', '+0.12x/+0.02x'],
 }));
 
 /* --- Bar cards : une par lingot ; monde dérivé du minerai correspondant --- */
@@ -93,12 +93,18 @@ export const MISC_CARDS = [
   M('bone','Bone','Bomb Damage 1.05x','1.10x','1.15x',{world:3}),
   M('store','Store','Freebie Timer -2s','-4s','-6s'),
   M('cookie','Cookie Clicker','Wizard Loot Multi +1%','+2%','+4%',{world:4}),
+  // Ajoutées d'après le wiki (Cards/Card Effects/Misc, v2.2.23) ; Mana viendra avec l'Arcanist.
+  M('rainbowore','Rainbow Ore','Multi 1.06x','1.12x','1.24x',{world:2,icon:'assets/cards/Misc_Rainbow_Ore.png'}),
+  M('taptap','Tap Tap','Fish Income +1%','+2%','+4%',{world:2,icon:'assets/cards/Misc_Tap_Tap.png'}),
+  M('tellacon','Tellacon','Vein Income 1.02x','1.04x','1.08x',{icon:'assets/cards/Misc_Tellacon.png'}),
+  M('buns','Buns','Pet Quest Req -1%','-2%','-4%',{icon:'assets/cards/Misc_Buns.png'}),
+  M('petpet','Pet Pet','Pet Level Up +1%','+2%','+4%',{icon:'assets/cards/Misc_Pet_Pet.png'}),
 ];
 
 const FX = {
   bombs: ['On Recharge: 50% to Gain 2x Bomb', '2x', '3x', 'N/A'],
-  veins: ['Vein Gain 1.50x', '2x', '4x-12.27x', '+0.15x/+0.01x'],
-  stars: ['Star Gain 1.50x', '2x', '4x-7.13x', '+0.20x/+0.01x'],
+  veins: ['Vein Gain 1.50x', '2x', '4x-12.48x', '+0.15x/+0.01x'],
+  stars: ['Star Gain 1.50x', '2x', '4x-7.84x', '+0.20x/+0.01x'],
   fish: ['Fish Gain 1.50x', '2x', '4x-9.2x', '+0.08x/+0.005x'],
   drones: ['Drone bonus', 'Gilded', 'Poly', '+0.02x/+0.0x'],
   pets: ['Pet bonus', 'Gilded', 'Poly', '+0.02x/+0.0x'],
@@ -159,7 +165,7 @@ export const VEIN_CARDS = [
 export const STAR_CARDS = [
   'Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius',
   'Capricorn','Aquarius','Pisces','Ophiuchus','Orion','Hercules','Draco','Cetus',
-  'Phoenix','Eridanus','Lynx','Vulpecula',
+  'Phoenix','Eridanus','Lynx','Vulpecula','Corvus','Hydra',
 ].map((n,i) => C('stars', n.toLowerCase(), n, i < 12 ? 2 : (i < 17 ? 3 : 4), `${n}.png`));
 
 /* Fish cards — commons + legendaries (heads/icons wiki) */
@@ -189,20 +195,24 @@ export const LEGENDARY_FISH_CARDS = [
     effect:['Super Stonks Chance +0.15%','+0.30%','+0.60%','+0.20x/+0.001x'], legendary:true },
 ];
 
-export const FISH_CARDS = [
-  C('fish','guppy','Guppy',2,'Guppy.png'),
-  C('fish','golden_trout','Golden Trout',2,'Golden_Trout.png'),
-  C('fish','catfish','Catfish',2,'Catfish.png'),
-  C('fish','gammangler','Gammangler Fish',2,'Gammangler_Fish.png'),
-  C('fish','lantern','Lanternfish Comet',2,'Lanternfish_Comet.png'),
-  C('fish','lunar','Lunar Sunfish',2,'Lunar_Sunfish.png'),
-  C('fish','molten','Molten Archerfish',2,'Molten_Archerfish.png'),
-  C('fish','planetary','Planetary Jellyfish',3,'Planetary_Jellyfish.png'),
-  C('fish','shock','Shocksailfish',3,'Shocksailfish.png'),
-  C('fish','frost_spear','Frostdrip Spearfish',3,'Frostdrip_Spearfish.png'),
-  C('fish','frost_crab','Frostshell Crab',2,'Frostshell_Crab.png'),
-  C('fish','scarab','Scarabshoe Crab',2,'Scarabshoe_Crab.png'),
-];
+/* Fish cards — les 44 poissons du jeu, dans l'ordre du wiki (Fishing, {{Fish|index=…}}) qui est
+   aussi celui de fishing_regular_card_array dans l'export : 4 poissons par quai, 11 quais.
+   Les 12 cartes déjà connues gardent leur id (états enregistrés conservés). */
+const FISH_DOCKS = [['Lake',2],['Desert',2],['Tundra',2],['Ocean',2],['Nuclear',2],['Abyss',2],['Cave',3],['Volcano',3],['Sky',3],['Solaris',4],['Galaxy',4]];
+const FISH_NAMES = ['Guppy','Bass','Catfish','Golden Trout','Sandscale Carp','Armored Roller','Spiny Puffer','Scarabshoe Crab',
+  'Snow-bellied Swarmer','Frostshell Crab','Frostdrip Spearfish','Auroreel','Coralstar','Anchorfin Stingray','Pearlescent Tetra','Gem Whale',
+  'Ionizing Eel','Gammangler Fish',"Elephant's Blob",'Wastefish','Hadal Crusher','Live Sea Mine','Ventilator Remora','Wreckshell Pilferer',
+  'Stonescale Carp','Sturgem','Conductive Eel','Arapaim-al','Molten Archerfish','Lava Snail','Obsidian-Tooth Barracuda','Basalturtle',
+  'Sunglazed Flying Fish','Cloudcutter Manta','Shocksailfish','Lunar Sunfish','Lanternfish Comet','UFO','Sub-Solar Squid','Planetary Jellyfish',
+  'Heliocentric Clam','Gamma Rayburst Shrimp','Galaxia Whale','Dark Matter Blackdragon'];
+const FISH_OLD_IDS = { 'Guppy':'guppy', 'Golden Trout':'golden_trout', 'Catfish':'catfish', 'Gammangler Fish':'gammangler',
+  'Lanternfish Comet':'lantern', 'Lunar Sunfish':'lunar', 'Molten Archerfish':'molten', 'Planetary Jellyfish':'planetary',
+  'Shocksailfish':'shock', 'Frostdrip Spearfish':'frost_spear', 'Frostshell Crab':'frost_crab', 'Scarabshoe Crab':'scarab' };
+export const FISH_CARDS = FISH_NAMES.map((name, i) => {
+  const [dock, world] = FISH_DOCKS[Math.floor(i / 4)];
+  const slug = FISH_OLD_IDS[name] || name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '_');
+  return Object.assign(C('fish', slug, name, world, name.replace(/'/g, '').replace(/ /g, '_') + '.png'), { dock, index: i });
+});
 
 /* Effets wiki Cards v2.2.6 */
 export const DRONE_CARDS = [
@@ -238,10 +248,24 @@ export const PET_CARDS = [
   C('pets','rhino','Rhino',null,'assets/pets/Rhino_Default.png',['Essence Super Shiny +1%','+2%','+4%','Essence Ultra Shiny +0.32%']),
 ];
 
+/* Archaeology cards — 7 raretés × 4 tiers (wiki Cards/Card Effects/Archaeology) ; effet infernal propre à chaque carte. */
+const ARCH_INFERNAL = {
+  Dirt: ['Loot Mod Gain +10%', 'Arch Experience Gain +12%', 'Fragment Gain +8%', 'Gleaming Floor Multi +10%'],
+  Common: ['Arch Crit Damage +6%', 'Arch Super Crit Damage +7%', 'Arch Ultra Crit Damage +8%', 'All Arch Crit Chances 1.5%'],
+  Rare: ['Crosshair Auto-Tap +5%', 'Arch Flat Damage +20', 'Armor Pen +40%', 'Loot Mod Gain +8%'],
+  Epic: ['Gold Crosshair Multi +20%', 'Arch Super Crit Chance +4%', 'Max Stamina +5%', 'Arch Crit Damage +10%'],
+  Legendary: ['Fragment Gain +4%', 'Golden Crosshair Chance +5%', 'Flat Armor Pen +40', 'Flat Maximum Stamina +20'],
+  Mythic: ['Gleaming Floor Chance +1.3%', 'Loot Mod Chance +0.8%', 'Stamina Mod Chance +0.7%', 'Ability Instacharge +1%'],
+  Divine: ['Arch Damage +10%', 'Gleaming Floor Chance +1.25%', 'Stamina Mod Gain +1', 'All Mod Chances +0.5%'],
+};
+export const ARCH_CARDS = Object.entries(ARCH_INFERNAL).flatMap(([rarity, inf]) => inf.map((e, i) =>
+  C('arch', `t${i + 1}_${rarity.toLowerCase()}`, `Tier ${i + 1} ${rarity}`, 3, `Archaeology_Tier_${i + 1}_${rarity}.png`,
+    ['Health -10%, Exp/Loot +10%', '20%', '35-50%', e])));
+
 export const ALL_CARDS = [
   ...ORE_CARDS, ...BAR_CARDS, ...BOMB_CARDS, ...MISC_CARDS,
   ...DRONE_CARDS, ...PET_CARDS, ...VEIN_CARDS, ...STAR_CARDS,
-  ...FISH_CARDS, ...LEGENDARY_FISH_CARDS,
+  ...ARCH_CARDS, ...FISH_CARDS, ...LEGENDARY_FISH_CARDS,
 ];
 
 /* Déblocage par monde : une carte est visible si world <= maxWorld débloqué

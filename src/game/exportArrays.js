@@ -12,7 +12,7 @@ import {
   FISH_UPGRADES_T1, FISH_UPGRADES_T2,
   ENHANCE_T1, ENHANCE_T2, LEGENDARY_FISH,
 } from './fishingData.js';
-import { LEGENDARY_FISH_CARDS } from './cardsData.js';
+import { LEGENDARY_FISH_CARDS, FISH_CARDS } from './cardsData.js';
 import { STARS_FULL, STAR_UPGRADES, SUPER_STAR_UPGRADES } from './starsData.js';
 import { ARCH_IDOLS } from './archaeologyData.js';
 import { DRONE_SUITS } from './dronesData.js';
@@ -157,6 +157,14 @@ export function applyExportArrays(col, stats = {}) {
     col.cards = { ...(col.cards || {}) };
     LEGENDARY_FISH_CARDS.forEach((c, i) => {
       col.cards[c.id] = Math.max(0, Math.min(4, nAt(legCards, i)));
+    });
+  }
+  // Cartes des 44 poissons : même ordre que le wiki (4 par quai), mêmes états que les légendaires.
+  const fishCards = asList(stats.fishing_regular_card_array);
+  if (fishCards) {
+    col.cards = { ...(col.cards || {}) };
+    FISH_CARDS.forEach((c, i) => {
+      if (i < fishCards.length) col.cards[c.id] = Math.max(0, Math.min(4, nAt(fishCards, i)));
     });
   }
   const legTrib = asList(stats.fishing_legendary_tribute_levels_array);
